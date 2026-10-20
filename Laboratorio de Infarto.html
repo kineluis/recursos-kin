@@ -1,0 +1,1853 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Laboratorio de Infarto Murino</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: banco de ensayo (dos cintas + panel de intervenciones) sobre una mesa de análisis (gráficos + lectura fisiológica) y la tabla completa de variables */
+:root{
+  color-scheme: light;
+  --bg:#f6f7fb; --paper:#ffffff; --tint:#f0f3f9; --ink:#262532; --ink2:#575566; --ink3:#8a879a; --line:#e1dfea;
+  --accent:#2f777e; --accent-soft:#ddf0ef;
+  --a:#4a80c9; --a-soft:#e4eefa; --b:#d9644f; --b-soft:#fbe8e3;
+  --adr:#b0731a; --adr-soft:#fcf0dc; --vas:#26836c; --vas-soft:#ddf3ec; --ald:#6a51ad; --ald-soft:#eee8f9;
+  --inf:#c2434f; --inf-soft:#fae3e5; --ok:#2f8256; --ok-soft:#e5f4ea; --warn:#a36a12;
+  --f-pixel:"Pixelify Sans","Courier New",monospace;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 48px}
+.wrap{max-width:1380px;margin:0 auto;display:grid;gap:20px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+button{font-family:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Cabecera */
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.eyebrow{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+h1{margin:0;font-family:var(--f-pixel);font-weight:700;font-size:clamp(30px,4.4vw,48px);line-height:1;letter-spacing:.01em}
+.lede{max-width:66ch;margin:12px 0 0;color:var(--ink2)}
+.clock{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.clock-read{display:grid;line-height:1.1}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.big{font-size:26px;font-weight:600}
+
+/* Botones de estilo pixel */
+.btn{font-size:14px;font-weight:700;line-height:1;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:9px 12px;box-shadow:0 3px 0 var(--ink);cursor:pointer;transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:0 3px 0 var(--ink);transform:none}
+.btn.inf{background:var(--inf-soft);border-color:var(--inf);box-shadow:0 3px 0 var(--inf);color:#7d2430}
+.btn.adr{background:var(--adr-soft);border-color:var(--adr);box-shadow:0 3px 0 var(--adr);color:#6d4410}
+.btn.vas{background:var(--vas-soft);border-color:var(--vas);box-shadow:0 3px 0 var(--vas);color:#14513f}
+.btn.ald{background:var(--ald-soft);border-color:var(--ald);box-shadow:0 3px 0 var(--ald);color:#3f2c78}
+.btn.prim{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 3px 0 var(--accent);color:#14474b}
+.btn.ghost{border-color:var(--ink3);box-shadow:0 3px 0 var(--ink3);color:var(--ink2)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:4px;overflow:hidden;background:var(--paper)}
+.seg button{font-size:13px;font-weight:700;line-height:1;padding:8px 10px;border:0;border-right:2px solid var(--ink);background:var(--paper);color:var(--ink2);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button:disabled{color:var(--ink3);cursor:not-allowed}
+input[type=range]{width:100%;accent-color:var(--accent)}
+
+/* Banco de ensayo */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
+.rig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lane{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.lane[data-m="A"]{--mc:var(--a);--mc-soft:var(--a-soft)}
+.lane[data-m="B"]{--mc:var(--b);--mc-soft:var(--b-soft)}
+.lane-head{display:flex;align-items:center;gap:10px;min-width:0}
+.tag{flex:none;width:32px;height:32px;display:grid;place-items:center;font-family:var(--f-pixel);font-weight:700;font-size:18px;background:var(--mc-soft);color:var(--mc);border:2px solid var(--mc);border-radius:4px}
+.lane-id{min-width:0}
+.lane h2{margin:0;font-family:var(--f-pixel);font-weight:600;font-size:21px;line-height:1}
+.meta{margin:3px 0 0;font-size:12px;color:var(--ink3)}
+.status{margin-left:auto;flex:none;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--tint);color:var(--ink2)}
+.status.run{background:var(--ok-soft);color:var(--ok)}
+.status.tired{background:var(--adr-soft);color:var(--warn)}
+.status.dead{background:var(--inf-soft);color:var(--inf)}
+.scene{display:block;width:100%;max-width:100%;aspect-ratio:200/72;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;background:#f4f7fb}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:24px}
+.chip{font-size:12px;font-weight:700;padding:3px 8px;border-radius:4px;border:1.5px solid}
+.chip.inf{background:var(--inf-soft);border-color:var(--inf);color:#7d2430}
+.chip.adr{background:var(--adr-soft);border-color:var(--adr);color:#6d4410}
+.chip.vas{background:var(--vas-soft);border-color:var(--vas);color:#14513f}
+.chip.ald{background:var(--ald-soft);border-color:var(--ald);color:#3f2c78}
+.chip.none{background:var(--tint);border-color:var(--line);color:var(--ink3)}
+.vitals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.vt{background:var(--paper);padding:6px 9px 7px;display:grid;grid-template-columns:1fr auto;grid-template-areas:"l d" "v v" "u u";min-width:0}
+.vl{grid-area:l;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.vd{grid-area:d;font-family:var(--f-mono);font-size:11px;color:var(--ink3);text-align:right}
+.vd.up{color:var(--accent)} .vd.down{color:var(--inf)}
+.vv{grid-area:v;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:22px;font-weight:600;line-height:1.15;color:var(--ink)}
+.vu{grid-area:u;font-size:11px;color:var(--ink3)}
+.ecg-wrap{border:1px solid #f0cdd2;border-radius:8px;overflow:hidden;background:#fff7f8}
+.ecg-top{display:flex;justify-content:space-between;gap:8px;padding:4px 8px;font-size:11px;font-weight:700;color:#9b5a65;letter-spacing:.04em}
+.ecg{display:block;width:100%;height:64px}
+.fat{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:12px}
+.fl{font-weight:700;color:var(--ink2)}
+.bar{height:10px;background:var(--tint);border:1.5px solid var(--ink3);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--mc) 0 6px,color-mix(in srgb,var(--mc) 75%,white) 6px 8px)}
+.fv,.fd{color:var(--ink2)}
+
+/* Panel de control */
+.controls{display:grid;gap:14px}
+.blk{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.blk h3{margin:0;font-family:var(--f-pixel);font-weight:600;font-size:17px;line-height:1.1}
+.hint{margin:0;font-size:13px;color:var(--ink2)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--ink2)}
+.lab output{font-family:var(--f-mono);color:var(--ink)}
+.blk.inf{background:linear-gradient(var(--paper),var(--paper)) padding-box;border-color:#efc4c8}
+.drug{display:grid;gap:7px;padding-top:10px;border-top:1px dashed var(--line)}
+.drug:first-of-type{border-top:0;padding-top:0}
+.drug-head{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.dname{font-weight:700;font-size:15px}
+.dname.adr{color:var(--adr)} .dname.vas{color:var(--vas)} .dname.ald{color:var(--ald)}
+.mech{font-size:12px;color:var(--ink3)}
+.effs{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;font-size:11px;font-weight:700;color:var(--ink3)}
+.effs .bar{height:8px;border-width:1px}
+.effs .bar i{transition:width .2s}
+.d-adr .bar i{background:#e9a43c} .d-vas .bar i{background:#3fae93} .d-ald .bar i{background:#8f74d1}
+
+/* Análisis */
+.analysis{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.an-main,.interp,.vars{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.an-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.an-head h2,.interp h2,.vars h2{margin:0;font-family:var(--f-pixel);font-weight:600;font-size:22px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font-size:13px;font-weight:700;padding:7px 11px;border:2px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink2);cursor:pointer}
+.tabs button[aria-selected="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.sels{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px;font-size:12px;font-weight:700;color:var(--ink2)}
+.sels label{display:flex;gap:6px;align-items:center}
+select{font:inherit;font-weight:600;font-size:13px;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink3);border-radius:4px;padding:4px 6px}
+#chart{display:block;width:100%}
+.cap{margin:8px 0 0;font-size:12.5px;color:var(--ink2);max-width:90ch}
+.logwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 10px;text-align:left;white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--tint);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);border-bottom:1px solid var(--line)}
+tbody tr+tr td,tbody tr+tr th{border-top:1px solid var(--line)}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+.interp ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.interp li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;font-size:14px;line-height:1.5}
+.interp li::before{content:"";width:10px;height:10px;margin-top:6px;background:var(--dot,var(--ink3));box-shadow:2px 2px 0 color-mix(in srgb,var(--dot,var(--ink3)) 45%,white)}
+.interp li[data-k="inf"]{--dot:var(--inf)} .interp li[data-k="adr"]{--dot:#e9a43c} .interp li[data-k="vas"]{--dot:#3fae93}
+.interp li[data-k="ald"]{--dot:#8f74d1} .interp li[data-k="bad"]{--dot:var(--inf)} .interp li[data-k="ex"]{--dot:var(--accent)}
+.interp li[data-k="ok"]{--dot:var(--ok)} .interp li[data-k="baro"]{--dot:var(--a)}
+.ihead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.vars{display:grid;gap:10px}
+.vtab{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.vtab tr.grp th{background:var(--tint);font-family:var(--f-pixel);font-weight:600;font-size:14px;color:var(--ink);letter-spacing:.01em;text-transform:none}
+.vtab th[scope=row]{font-weight:700}
+.vtab .u{margin-left:6px;font-weight:400;font-size:12px;color:var(--ink3)}
+.vtab td.ref{color:var(--ink3);font-family:var(--f-mono);font-size:12px}
+.vtab td.val{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.vtab td.dl{font-family:var(--f-mono);font-size:12px;color:var(--ink2);text-align:right}
+.flag{margin-left:6px;font-family:var(--f-body);font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:3px;vertical-align:1px}
+.val.hi .flag{background:var(--adr-soft);color:var(--warn)}
+.val.lo .flag{background:var(--a-soft);color:#2a5a99}
+.colA{color:var(--a)} .colB{color:var(--b)}
+footer{font-size:12.5px;color:var(--ink3);max-width:110ch}
+footer p{margin:0 0 6px}
+footer a{color:var(--accent);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));background:var(--ink);color:var(--paper);font-size:14px;font-weight:700;padding:10px 14px;border-radius:6px;box-shadow:0 4px 0 #0003;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.on{opacity:1}
+textarea.fallback{width:100%;min-height:90px;font-family:var(--f-mono);font-size:12px;margin-top:8px}
+
+/* Mesa de disección */
+.dis{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 14px;display:grid;gap:16px;scroll-margin-top:12px}
+.dis-head{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:flex-end}
+.dis-head h2{margin:0;font-family:var(--f-pixel);font-weight:700;font-size:clamp(26px,3.4vw,36px);line-height:1}
+.dis-piece{display:grid;gap:6px;max-width:420px}
+.dis-piece p{margin:0}
+.dis-piece .seg{justify-self:start}
+.dis-side h3 .mono{margin-left:8px;font-family:var(--f-mono);font-size:14px;color:var(--ink3)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.steps button{width:100%;display:flex;gap:8px;align-items:center;text-align:left;font-size:13px;font-weight:700;padding:8px 10px;border:2px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink2);cursor:pointer;min-height:44px}
+.steps button b{flex:none;width:22px;height:22px;display:grid;place-items:center;font-family:var(--f-pixel);border:2px solid currentColor;border-radius:3px}
+.steps button.done{border-color:var(--ok);color:var(--ok)}
+.steps button[aria-current="step"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.steps button:disabled{opacity:.45;cursor:not-allowed}
+.dis-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.dis-stage{display:grid;gap:12px;min-width:0}
+.dis-stage h3{margin:0;font-family:var(--f-pixel);font-weight:600;font-size:20px}
+.dis-stage .hint{max-width:80ch}
+.hearts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dheart{margin:0;display:grid;gap:8px;min-width:0}
+.dheart figcaption{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.dheart .tag{width:26px;height:26px;font-size:15px}
+.dcan{position:relative;border-radius:6px;overflow:hidden;border:1px solid var(--line);max-width:100%}
+.dcan canvas{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;image-rendering:crisp-edges;cursor:crosshair}
+.dlabels{position:absolute;inset:0;pointer-events:none}
+.dscale{position:absolute;left:6px;bottom:5px;font-family:var(--f-mono);font-size:10.5px;color:#26313f;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:3px}
+.pin{position:absolute;transform:translate(-50%,-50%)}
+.pin i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;background:#ffde59;border:2px solid #1d1a24;box-shadow:1px 1px 0 #1d1a24}
+.pin span{position:absolute;top:-10px;white-space:nowrap;font-size:11.5px;font-weight:700;line-height:1.2;color:#fff;background:#1d1a24;padding:3px 6px;border-radius:3px;box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.pin.r span{left:9px}.pin.l span{right:9px}
+.pin.d span{top:8px}
+.pin.rev i{background:#cfd6e3}
+.pin.rev span{background:#4c5466}
+.decg{display:block;width:100%;height:46px;border:1px solid #f0cdd2;border-radius:6px;background:#fff7f8}
+.dis-side{display:grid;gap:14px;min-width:0}
+.qtext{margin:0;font-weight:700;line-height:1.45}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;text-align:left;font-size:13.5px;line-height:1.4;padding:9px 10px;border:2px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
+.opt b{font-family:var(--f-pixel);color:var(--ink3)}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default;opacity:.7}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);opacity:1}
+.opt.wrong{border-color:var(--inf);background:var(--inf-soft);opacity:1}
+.fb{margin:0;font-size:13.5px;line-height:1.5;padding:10px 12px;border-radius:6px}
+.fb.ok{background:var(--ok-soft)}
+.fb.no{background:var(--inf-soft)}
+.result{margin:0;padding:10px 12px;border-radius:6px;background:var(--accent-soft);display:grid;gap:8px;justify-items:start}
+.dlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dlist li{display:grid;gap:3px;font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;background:var(--tint)}
+.dlist li.todo{color:var(--ink3);border:1.5px dashed var(--line);background:transparent}
+.dlist li.ok{border-left:4px solid #e2b623}
+.dlist li.rev{border-left-color:var(--ink3)}
+.dlist em{font-style:normal;font-weight:700;font-family:var(--f-pixel);margin-right:4px}
+.dlist li span:nth-of-type(1) em{color:var(--a)}
+.dlist li span:nth-of-type(2) em{color:var(--b)}
+.mtab th[scope=row]{font-weight:700;white-space:normal;min-width:150px}
+.mtab td.chg{color:var(--inf);font-weight:700}
+.jump{font-size:13px;font-weight:700;color:var(--accent)}
+@media (max-width:1100px){.dis-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.steps{grid-template-columns:repeat(5,minmax(0,1fr))}.steps button span{display:none}.steps button{justify-content:center}}
+@media (max-width:520px){.hearts{grid-template-columns:minmax(0,1fr)}}
+
+/* Adaptación por dispositivo */
+.controls{align-items:start}
+.blk{align-content:start}
+.blk>.seg{display:flex}
+.blk>.seg button{flex:1 1 0;text-align:center}
+button,canvas,.opt,input[type=range]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse){
+  .btn,.seg button,.tabs button,.opt,select{min-height:44px}
+  .seg button{padding:10px 12px}
+  input[type=range]{height:34px}
+  .steps button{min-height:48px}
+}
+@media (min-width:980px) and (min-height:620px){.rig{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2}}
+@media (max-width:1180px){.bench{grid-template-columns:minmax(0,1fr) 320px}}
+@media (max-width:979px){.bench{grid-template-columns:minmax(0,1fr)} .controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mon{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(30,30,50,.12);
+  padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:6px calc(6px + env(safe-area-inset-bottom,0px));display:grid;gap:3px;cursor:pointer}
+.mon-row{display:grid;grid-template-columns:24px repeat(5,minmax(0,1fr));gap:6px;align-items:center}
+.mon-row .tag{width:22px;height:22px;font-size:13px}
+.mon-v{display:grid;line-height:1.05;min-width:0}
+.mon-v b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;white-space:nowrap}
+.mon-v small{font-size:9.5px;font-weight:700;letter-spacing:.05em;color:var(--ink3);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mon-v b.up{color:var(--accent)} .mon-v b.down{color:var(--inf)}
+.mon-hint{font-size:10.5px;color:var(--ink3);text-align:center}
+.mon-row .tag.run{box-shadow:0 0 0 2px var(--ok-soft)} .mon-row .tag.dead{opacity:.6}
+body.has-mon{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+body.has-mon #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.dswitch{display:none}
+@media (max-width:520px){
+  .dswitch{display:flex}
+  .dswitch button{flex:1 1 0}
+  .hearts[data-show="A"] .dheart:nth-child(2),.hearts[data-show="B"] .dheart:nth-child(1){display:none}
+}
+@media (max-width:1020px){.analysis{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.rig{grid-template-columns:minmax(0,1fr)} .controls{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.vv{font-size:19px} .vt{padding:5px 7px}}
+@media (prefers-reduced-motion:reduce){.btn,.effs .bar i,#toast{transition:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Fisiología cardiovascular · experimento in silico</p>
+      <h1>Laboratorio de Infarto Murino</h1>
+      <p class="lede">Ligue la arteria coronaria descendente anterior, ponga a correr a los ratones en la cinta y administre adrenalina, nitroprusiato o aldosterona. Cada variable se mide en tiempo real y se compara con la línea base del mismo ratón.</p>
+      <p style="margin:10px 0 0"><a class="jump" href="#diseccion">Ir a la mesa de disección ↓</a></p>
+    </div>
+    <div class="clock">
+      <div class="clock-read"><span class="lbl">Tiempo simulado</span><span id="clock" class="mono big">00:00</span></div>
+      <div class="seg" id="rateSeg" role="group" aria-label="Velocidad de la simulación">
+        <button data-r="1" aria-pressed="false">1×</button><button data-r="5" aria-pressed="false">5×</button><button data-r="10" aria-pressed="true">10×</button><button data-r="20" aria-pressed="false">20×</button>
+      </div>
+      <button class="btn ghost" id="btnPause">Pausar</button>
+    </div>
+  </header>
+
+  <main class="bench">
+    <section class="rig" id="rig" aria-label="Cintas de correr"></section>
+
+    <aside class="controls" aria-label="Intervenciones">
+      <div class="blk">
+        <h3>Aplicar intervenciones a</h3>
+        <div class="seg" id="targetSeg" role="group" aria-label="Ratón que recibe la intervención">
+          <button data-t="A" aria-pressed="false">Ratón A</button><button data-t="B" aria-pressed="true">Ratón B</button><button data-t="both" aria-pressed="false">Ambos</button>
+        </div>
+        <p class="hint">El ratón A sirve de control: deje uno sin intervenir para comparar.</p>
+      </div>
+
+      <div class="blk">
+        <h3>Cinta de correr</h3>
+        <label class="lab" for="speed">Velocidad <output id="speedOut">0 m/min</output></label>
+        <input type="range" id="speed" min="0" max="40" step="1" value="0">
+        <div class="row"><span class="lab" style="margin-right:4px">Pendiente</span>
+          <div class="seg" id="inclSeg" role="group" aria-label="Pendiente de la cinta">
+            <button data-i="0" aria-pressed="true">0%</button><button data-i="5" aria-pressed="false">5%</button><button data-i="10" aria-pressed="false">10%</button><button data-i="15" aria-pressed="false">15%</button>
+          </div>
+        </div>
+        <div class="row"><button class="btn prim" id="btnProto">Prueba incremental</button><button class="btn ghost" id="btnStop">Detener cinta</button></div>
+        <p class="hint" id="protoInfo">Protocolo: parte en 10 m/min y sube 2 m/min cada 2 min hasta el agotamiento.</p>
+      </div>
+
+      <div class="blk inf">
+        <h3>Infarto agudo de miocardio</h3>
+        <p class="hint">Ligadura permanente de la arteria descendente anterior izquierda.</p>
+        <label class="lab" for="infSize">Tamaño del infarto <output id="infOut">35% del VI</output></label>
+        <input type="range" id="infSize" min="10" max="50" step="5" value="35">
+        <button class="btn inf" id="btnInfarct">Ligar arteria DA</button>
+        <span class="lab">Tiempo tras la ligadura</span>
+        <div class="seg" id="phaseSeg" role="group" aria-label="Tiempo tras la ligadura">
+          <button data-ph="aguda" aria-pressed="false">30 min</button><button data-ph="h24" aria-pressed="false">24 h</button><button data-ph="d7" aria-pressed="false">7 días</button><button data-ph="d28" aria-pressed="false">28 días</button>
+        </div>
+      </div>
+
+      <div class="blk" id="drugBlk">
+        <h3>Fármacos</h3>
+      </div>
+
+      <div class="blk">
+        <h3>Mediciones</h3>
+        <div class="row"><button class="btn prim" id="btnSnap">Registrar medición</button><button class="btn ghost" id="btnBase">Fijar línea base</button></div>
+        <div class="row"><button class="btn ghost" id="btnResetT">Reiniciar ratón</button><button class="btn ghost" id="btnResetAll">Reiniciar todo</button></div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="analysis">
+    <div class="an-main">
+      <div class="an-head">
+        <h2>Análisis</h2>
+        <div class="tabs" role="tablist" aria-label="Vista de análisis">
+          <button role="tab" data-tab="trend" aria-selected="true">Tendencias</button>
+          <button role="tab" data-tab="pv" aria-selected="false">Bucle presión–volumen</button>
+          <button role="tab" data-tab="fs" aria-selected="false">Frank–Starling</button>
+          <button role="tab" data-tab="log" aria-selected="false">Registro</button>
+        </div>
+      </div>
+      <div id="panelChart">
+        <div class="sels" id="sels"></div>
+        <canvas id="chart" aria-label="Gráfico de análisis"></canvas>
+        <p class="cap" id="chartCap"></p>
+      </div>
+      <div id="panelLog" hidden>
+        <div class="row" style="margin-bottom:10px"><button class="btn prim" id="btnSnap2">Registrar medición</button><button class="btn ghost" id="btnCopy">Copiar tabla para Excel</button><button class="btn ghost" id="btnClearLog">Borrar registro</button></div>
+        <div class="logwrap"><table id="logTable"><thead></thead><tbody></tbody></table></div>
+        <div id="copyFallback"></div>
+      </div>
+    </div>
+    <aside class="interp">
+      <div class="ihead"><h2>Lectura fisiológica</h2>
+        <div class="seg" id="interpSeg" role="group" aria-label="Ratón a interpretar"><button data-t="A" aria-pressed="false">A</button><button data-t="B" aria-pressed="true">B</button></div>
+      </div>
+      <ul id="interpList"></ul>
+    </aside>
+  </section>
+
+  <section class="dis" id="diseccion" aria-labelledby="disTitle">
+    <div class="dis-head">
+      <div>
+        <p class="eyebrow">Anatomía patológica comparada</p>
+        <h2 id="disTitle">Mesa de disección</h2>
+        <p class="lede">Diseccione el corazón control (A) y el infartado (B) en cinco fases. Haga clic sobre las piezas para encontrar cada estructura: queda rotulada en ambos corazones para compararlos. Responda la pregunta de cada fase para pasar a la siguiente.</p>
+      </div>
+      <div class="dis-piece">
+        <span class="lbl">Pieza infartada</span>
+        <p id="disPiece" class="hint"></p>
+        <div class="seg" id="disPhaseSeg" role="group" aria-label="Tiempo tras la ligadura de la pieza infartada">
+          <button data-ph="aguda" aria-pressed="false">30 min</button><button data-ph="h24" aria-pressed="false">24 h</button><button data-ph="d7" aria-pressed="false">7 días</button><button data-ph="d28" aria-pressed="true">28 días</button>
+        </div>
+      </div>
+    </div>
+    <ol class="steps" id="disSteps" aria-label="Fases de la disección"></ol>
+    <div class="dis-grid">
+      <div class="dis-stage" id="disStage">
+        <div><h3 id="disPhTitle"></h3><p class="hint" id="disPhDesc"></p></div>
+        <div class="seg dswitch" id="disSwitch" role="group" aria-label="Corazón visible"><button data-h="A" aria-pressed="false">Corazón A · control</button><button data-h="B" aria-pressed="true">Corazón B · infartado</button></div>
+        <div class="hearts" id="hearts" data-show="B">
+          <figure class="dheart">
+            <figcaption><span class="tag" style="--mc:var(--a);--mc-soft:var(--a-soft)">A</span>Control sin infarto</figcaption>
+            <div class="dcan"><canvas id="dcA" width="160" height="160" aria-label="Corazón control para disecar"></canvas><div class="dlabels" id="dlA"></div><span class="dscale"></span></div>
+            <canvas class="decg" id="deA" hidden aria-label="ECG del corazón control"></canvas>
+          </figure>
+          <figure class="dheart">
+            <figcaption><span class="tag" style="--mc:var(--b);--mc-soft:var(--b-soft)">B</span>Infartado</figcaption>
+            <div class="dcan"><canvas id="dcB" width="160" height="160" aria-label="Corazón infartado para disecar"></canvas><div class="dlabels" id="dlB"></div><span class="dscale"></span></div>
+            <canvas class="decg" id="deB" hidden aria-label="ECG del corazón infartado"></canvas>
+          </figure>
+        </div>
+        <div class="row" id="disElec" hidden>
+          <span class="lab">Estímulo</span>
+          <div class="seg" id="disModeSeg" role="group" aria-label="Tipo de estímulo">
+            <button data-m="sinus" aria-pressed="true">Ritmo sinusal</button><button data-m="extra" aria-pressed="false">Extraestímulo ventricular</button>
+          </div>
+        </div>
+        <div class="row"><button class="btn ghost" id="disReveal">Revelar las que faltan</button><button class="btn ghost" id="disLabels">Ocultar rótulos</button></div>
+        <p class="hint" id="disMsg" role="status" aria-live="polite">Toque o haga clic sobre el corazón para buscar estructuras.</p>
+      </div>
+      <aside class="dis-side">
+        <div class="blk q">
+          <h3>Pregunta <span id="disQn" class="mono"></span></h3>
+          <p id="disQ" class="qtext"></p>
+          <div id="disOpts" class="opts"></div>
+          <div id="disFb"></div>
+          <div class="row"><button class="btn ghost" id="disPrev">Fase anterior</button><button class="btn prim" id="disNext">Siguiente fase</button></div>
+          <p class="hint" id="disScore"></p>
+          <p class="result" id="disResult" hidden></p>
+        </div>
+        <div class="blk"><h3>Estructuras <span id="disCount" class="mono"></span></h3><ul class="dlist" id="disList"></ul></div>
+        <div class="blk"><h3>Morfometría</h3><div class="vtab"><table id="disMorph" class="mtab"></table></div></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="vars">
+    <h2>Todas las variables medidas</h2>
+    <p class="hint">Δ compara con la línea base de cada ratón. Las etiquetas «alto» y «bajo» marcan valores fuera del rango de referencia de un ratón C57BL/6 consciente en reposo. La columna «Humano adulto» sirve para comparar escalas: el corazón del ratón late unas 10 veces más rápido, pero el volumen sistólico por kilo de peso es casi el mismo.</p>
+    <div class="vtab"><table>
+      <thead><tr><th scope="col">Variable</th><th scope="col">Referencia ratón</th><th scope="col">Humano adulto</th><th scope="col" class="colA" style="text-align:right">Ratón A</th><th scope="col" style="text-align:right">Δ A</th><th scope="col" class="colB" style="text-align:right">Ratón B</th><th scope="col" style="text-align:right">Δ B</th></tr></thead>
+      <tbody id="varBody"></tbody>
+    </table></div>
+  </section>
+
+  <footer>
+    <p>Modelo docente simplificado (reemplazo in silico, principio de las 3R), calibrado con ratón C57BL/6 macho <b>consciente</b> de 25 a 30 g. La anestesia cambia mucho los valores: con isoflurano la FC baja a unos 450 lpm y el VS medido sube a unos 39 µL, por eso muchos artículos muestran cifras distintas. El reloj de simulación está acelerado: los efectos genómicos de la aldosterona, que en el animal tardan horas, aparecen en minutos. El ECG se muestra en tiempo real.</p>
+    <p>Referencias de calibración: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12757355" target="_blank" rel="noopener">rangos ecocardiográficos de referencia en ratón consciente y anestesiado</a> (FC 678 lpm, VS 24 µL y GC 15,8 mL/min en machos conscientes); <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4747552" target="_blank" rel="noopener">prueba de esfuerzo máxima graduada en ratón</a> (protocolo incremental y lactato de 6 a 8 mmol/L al agotamiento).</p>
+    <p>Abreviaturas: FC frecuencia cardiaca; VS volumen sistólico; GC gasto cardiaco; PAM presión arterial media; FE fracción de eyección; VFD y VFS volumen de fin de diástole y de sístole; PFDVI presión de fin de diástole del VI; RVS resistencia vascular sistémica; EV extrasístoles ventriculares.</p>
+  </footer>
+</div>
+<div class="mon" id="mon" role="button" tabindex="0" hidden aria-label="Signos vitales en vivo. Toque para ver los ratones"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=0)=>(v==null||!isFinite(v))?'—':Number(v).toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mmss=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- Definiciones ---------- */
+const VARS={
+  HR:{label:'FC',unit:'lpm',dec:0,ref:[550,750],hum:'60–100 lpm'},
+  SV:{label:'VS',unit:'µL',dec:1,ref:[18,35],rdec:0,hum:'60–100 mL'},
+  CO:{label:'GC',unit:'mL/min',dec:1,ref:[11,22],rdec:0,hum:'4–8 L/min'},
+  SVi:{label:'VS por kg',unit:'mL/kg',dec:2,ref:[0.7,1.3],rdec:1,hum:'0,8–1,4 mL/kg'},
+  COi:{label:'GC por kg',unit:'mL/min/kg',dec:0,ref:[450,800],hum:'60–110 mL/min/kg'},
+  MAP:{label:'PAM',unit:'mmHg',dec:0,ref:[90,115],hum:'70–105 mmHg'},
+  SBP:{label:'PAS',unit:'mmHg',dec:0,ref:[110,135],hum:'90–130 mmHg'},
+  DBP:{label:'PAD',unit:'mmHg',dec:0,ref:[75,95],hum:'60–85 mmHg'},
+  SVR:{label:'RVS',unit:'mmHg·min/mL',dec:2,ref:[5,7.5],rdec:1,hum:'0,012–0,020'},
+  DP:{label:'Doble producto',unit:'lpm·mmHg',dec:0,ref:null,hum:'6.000–12.000'},
+  EF:{label:'FE',unit:'%',dec:0,ref:[60,85],hum:'55–70 %'},
+  EDV:{label:'VFD',unit:'µL',dec:0,ref:[28,45],hum:'100–160 mL'},
+  ESV:{label:'VFS',unit:'µL',dec:0,ref:[5,16],hum:'35–60 mL'},
+  LVEDP:{label:'PFDVI',unit:'mmHg',dec:1,ref:[2,8],rdec:0,hum:'4–12 mmHg'},
+  SpO2:{label:'SpO₂',unit:'%',dec:0,ref:[94,99],hum:'95–100 %'},
+  RR:{label:'FR',unit:'rpm',dec:0,ref:[140,230],hum:'12–20 rpm'},
+  VO2:{label:'VO₂',unit:'mL/kg/min',dec:0,ref:[45,75],hum:'3,5 mL/kg/min'},
+  lac:{label:'Lactato',unit:'mmol/L',dec:1,ref:[1,3],rdec:0,hum:'0,5–2,2 mmol/L'},
+  Glu:{label:'Glucemia',unit:'mg/dL',dec:0,ref:[110,190],hum:'70–110 mg/dL'},
+  K:{label:'K⁺',unit:'mmol/L',dec:1,ref:[3.8,5.5],hum:'3,5–5,0 mmol/L'},
+  trop:{label:'Troponina I',unit:'ng/mL',dec:2,ref:[0,0.1],abs:true,hum:'< 0,04 ng/mL'},
+  pvc:{label:'Extrasístoles',unit:'EV/min',dec:0,ref:[0,2],abs:true,hum:'0–1 /min'},
+  fat:{label:'Fatiga',unit:'%',dec:0,ref:null,abs:true,hum:'—'},
+  dist:{label:'Distancia',unit:'m',dec:0,ref:null,abs:true,hum:'—'}
+};
+const ROWS=[
+  ['Hemodinámica',['HR','SV','CO','SVi','COi','MAP','SBP','DBP','SVR','DP']],
+  ['Función ventricular izquierda',['EF','EDV','ESV','LVEDP']],
+  ['Respiratorio y metabólico',['SpO2','RR','VO2','lac','Glu','K']],
+  ['Daño miocárdico y ritmo',['trop','pvc']],
+  ['Ejercicio',['fat','dist']]
+];
+const TREND_KEYS=['HR','SV','CO','MAP','SBP','EF','EDV','LVEDP','SVR','SpO2','RR','VO2','lac','K','Glu','fat'];
+const PHASES={
+  aguda:{name:'aguda (30 min)',short:'30 min',k:1.0,dil:0.15,stiff:1.0,arr:1.0,raas:0.15,st:1.0,q:0.15,trop:3,heart:'#8a2232'},
+  h24:{name:'24 horas',short:'24 h',k:1.0,dil:0.22,stiff:0.8,arr:0.55,raas:0.45,st:0.45,q:0.7,trop:30,heart:'#74283a'},
+  d7:{name:'7 días',short:'7 días',k:1.0,dil:0.50,stiff:0.5,arr:0.3,raas:0.8,st:0.1,q:1,trop:4,heart:'#86636f'},
+  d28:{name:'28 días (remodelado)',short:'28 días',k:1.0,dil:1.00,stiff:0.5,arr:0.25,raas:1.0,st:0,q:1,trop:0.3,heart:'#a2949e'}
+};
+const NOPH={k:0,dil:0,stiff:0,arr:0,raas:0,st:0,q:0,trop:0};
+const DRUGS={
+  adr:{name:'Adrenalina',mech:'Agonista α y β adrenérgico',txt:'β1: ↑ FC y contractilidad. Dosis baja: vasodilatación β2 en el músculo; dosis alta: vasoconstricción α1.',ka:1/15,ke:1/150,k:2.0,color:'#e9a43c'},
+  vas:{name:'Nitroprusiato sódico',mech:'Vasodilatador mixto, donador de NO',txt:'Relaja arteriolas (↓ poscarga) y venas (↓ precarga). Actúa en segundos.',ka:1/20,ke:1/240,k:1.8,color:'#3fae93'},
+  ald:{name:'Aldosterona',mech:'Mineralocorticoide',txt:'Retiene Na⁺ y agua y elimina K⁺: ↑ volemia y precarga. Efecto genómico lento.',ka:1/180,ke:1/1500,k:1.8,color:'#8f74d1'}
+};
+const DOSES={baja:0.35,media:0.7,alta:1.2};
+const DOSE_NAME={baja:'baja',media:'media',alta:'alta'};
+
+/* ---------- Estado ---------- */
+const sim={t:0,rate:10,running:true,speed:0,incline:0,target:'B',proto:null,hist:[],events:[],log:[],lastSample:-99,runStart:0,beltOff:0,interp:'B',tab:'trend',doses:{adr:'media',vas:'media',ald:'media'}};
+const mice={A:null,B:null};
+const all=()=>[mice.A,mice.B];
+const targets=()=>sim.target==='both'?all():[mice[sim.target]];
+const eff=(m,k)=>1-Math.exp(-DRUGS[k].k*m.drugs[k].E);
+const running=m=>sim.speed>0&&!m.exhausted;
+
+/* ---------- Modelo fisiológico ---------- */
+/* Calibrado a ratón C57BL/6 consciente (telemetría y ecocardiografía sin anestesia) */
+const M0={HR:660,EDV:36,V0:8,Vk:20,Smax:33.2,SV:25,SVR:5.88,DP:660*125,VO2:60,O2cap:6.3};
+const HRMAX=820;
+function hrCap(x){x=Math.max(300,x);return x<=700?x:700+(HRMAX-700)*(1-Math.exp(-(x-700)/(HRMAX-700)));}
+function model(m){
+  const p=m.v, inf=m.infarct, P=inf?PHASES[inf.phase]:NOPH, fi=inf?inf.size:0, fr=fi/0.4;
+  const W=running(m)?(sim.speed/30)*(1+sim.incline*0.04):0, sx=Math.min(1,W);
+  const A=eff(m,'adr'), Ac=m.drugs.adr.E, V=eff(m,'vas'), Al=eff(m,'ald');
+  const raas=P.raas*fr;
+  const reserve=inf?(2.0-0.7*Math.min(1.2,fr)-0.2*P.arr):3.2;
+  const isch=Math.max(0,(p.HR*p.SBP)/M0.DP-reserve);
+  let C=(1-P.k*fi)*(1+0.22*sx*(1-0.8*Math.min(1,fr)))+0.5*A*(1-0.7*Math.min(1,fr))-0.35*isch;
+  C=Math.max(0.2,C);
+  const vol=0.14*Al+0.08*raas-0.13*V+0.05*sx;
+  const dil=P.dil*fr;
+  let EDV=M0.EDV*(1+vol)*(1+dil);
+  const err=(100+15*sx)-p.MAP;
+  const baroHR=clamp(2.2*err,-90,110), baroSVR=clamp(0.006*err,-0.12,0.3);
+  const adrSVR=-0.12*Math.min(Ac,0.45)/0.45+0.6*Math.max(0,Ac-0.45);
+  const SVRr=Math.max(0.35,1-0.32*V+adrSVR-0.40*sx+0.07*Al+0.12*raas+baroSVR);
+  const HR=hrCap(M0.HR+130*sx+180*A+baroHR+20*fr);
+  EDV*=1-Math.max(0,HR-740)/700;
+  const s=0.25+0.6*Math.min(1,fr);
+  const aft=clamp(1/(1+s*(SVRr-1)),0.6,1.6);
+  let SV=C*M0.Smax*(1-Math.exp(-(EDV-M0.V0)/M0.Vk))*aft;
+  if(m.vtLeft>0) SV*=0.45;
+  SV=clamp(SV,2,EDV-4);
+  const ESV=EDV-SV, EF=SV/EDV*100, CO=HR*SV/1000, SVR=M0.SVR*SVRr, MAP=CO*SVR+3;
+  const PP=32*SV/M0.SV+6*A, SBP=MAP+PP*0.6, DBP=MAP-PP*0.4;
+  const LVEDP=5*Math.exp((EDV-M0.EDV*(1+0.85*dil))/11)+9*P.stiff*fr+5*sx*fr;
+  const cong=Math.max(0,LVEDP-16);
+  const SpO2=clamp(97-1.1*cong,76,99);
+  const RR=170+90*Math.min(1.4,W)+5*cong+12*A;
+  const demand=M0.VO2+85*W+12*A;
+  const ach=M0.O2cap*CO*(SpO2/97);
+  const VO2=Math.min(demand,ach);
+  const K=clamp(4.6-1.2*Al-0.35*A+0.3*sx-0.12*raas,2.4,6.5);
+  const Glu=150+90*A+10*sx;
+  const trop=inf?Math.max(0.02,P.trop*fr):0.02;
+  const kg=m.mass/1000;
+  return {HR,SV,CO,SVi:SV/m.mass,COi:CO/kg,MAP,SBP,DBP,EF,EDV,ESV,LVEDP,SVR,SpO2,RR,demand,ach,VO2,K,Glu,trop,DP:HR*SBP,C,aft,isch,W};
+}
+
+function settle(m){
+  for(let i=0;i<90;i++){const t=model(m);for(const k in t){m.v[k]=(m.v[k]==null)?t[k]:m.v[k]+0.5*(t[k]-m.v[k]);}}
+  m.v.lac=m.lactate;m.v.fat=m.fatigue;m.v.pvc=0;m.v.dist=m.dist;
+}
+function newMouse(id){
+  const m={id,mass:id==='A'?26:27,infarct:null,drugs:{adr:{D:0,E:0},vas:{D:0,E:0},ald:{D:0,E:0}},fatigue:0,lactate:1.5,exhausted:false,dist:0,exhaustT:null,exhaustDist:null,
+    v:{HR:660,SBP:125,MAP:100},base:null,pvcTimes:[],vtLeft:0,pvcP:0.002,xr:96,
+    ecg:{tb:0,beat:{type:'n',rr:100,st:0,q:0,tA:1},buf:null,head:0,acc:0,comp:false,w:0},
+    anim:{acc:0,step:0,heart:0,blink:0},syr:[]};
+  settle(m); m.base={...m.v}; return m;
+}
+
+function stepMouse(m,dt){
+  for(const k in m.drugs){const d=m.drugs[k],P=DRUGS[k];const abs=P.ka*d.D*dt;d.D-=abs;d.E=Math.max(0,d.E+abs-P.ke*d.E*dt);}
+  const t=model(m), a=1-Math.exp(-dt/3);
+  for(const k in t) m.v[k]+=(t[k]-m.v[k])*a;
+  const run=running(m), W=t.W;
+  const defRel=Math.max(0,(m.v.demand-m.v.ach)/m.v.demand);
+  if(run) m.fatigue+=(1.6*defRel+0.08*W*W*W+(m.lactate>6?0.05:0)-(defRel===0&&W<0.4?0.05:0))*dt;
+  else m.fatigue-=0.35*dt;
+  m.fatigue=clamp(m.fatigue,0,100);
+  m.lactate+=(0.004*Math.max(0,m.v.demand-m.v.ach)+0.014*W*W+0.004*eff(m,'adr')-0.008*(m.lactate-1.5))*dt;
+  m.lactate=clamp(m.lactate,0.6,20);
+  if(run){m.dist+=sim.speed/60*dt;}
+  if(run&&m.fatigue>=100){
+    m.exhausted=true;
+    if(m.exhaustT==null){m.exhaustT=sim.t-sim.runStart;m.exhaustDist=m.dist;}
+    addEvent(m.id,'Agotamiento','exh');
+  } else if(m.exhausted&&m.fatigue<35){m.exhausted=false;}
+  const P=m.infarct?PHASES[m.infarct.phase]:NOPH, fr=m.infarct?m.infarct.size/0.4:0;
+  m.pvcP=clamp(0.002+P.arr*0.04*fr+eff(m,'adr')*(m.infarct?0.05:0.01)+Math.max(0,3.6-m.v.K)*0.04+m.v.isch*0.12,0,0.35);
+  m.v.lac=m.lactate;m.v.fat=m.fatigue;m.v.dist=m.dist;
+}
+
+/* ---------- ECG ---------- */
+const gau=(t,mu,s,a)=>{const d=(t-mu)/s;return a*Math.exp(-0.5*d*d);};
+function ecgVal(tb,b){
+  if(b.type==='v') return gau(tb,18,6,1.3)+gau(tb,32,5,-0.4)+gau(tb,52,10,-0.45);
+  let v=gau(tb,15,4,0.09)+gau(tb,38,2,-(0.06+0.35*b.q))+gau(tb,42,2.2,1.0*(1-0.4*b.q))+gau(tb,46,2.3,-0.3)+gau(tb,60,9,0.2*b.tA)+gau(tb,82,8,-0.04);
+  const pl=1/(1+Math.exp(-(tb-47)/1.5))*1/(1+Math.exp((tb-72)/5));
+  return v+b.st*pl;
+}
+function nextBeat(m){
+  const e=m.ecg, rrN=60000/Math.max(300,m.v.HR);
+  const P=m.infarct?PHASES[m.infarct.phase]:NOPH, fr=m.infarct?m.infarct.size/0.4:0;
+  const st=P.st*Math.min(1.25,fr)*0.4-Math.min(0.2,m.v.isch*0.4);
+  const q=Math.min(1,P.q*fr), tA=1-clamp((4.1-m.v.K)*0.55,0,0.75);
+  if(m.vtLeft>0){m.vtLeft--;if(m.vtLeft===0)e.comp=true;return {type:'v',rr:rrN*0.62};}
+  if(Math.random()<m.pvcP*0.15){
+    m.pvcTimes.push(performance.now());
+    if(m.infarct&&Math.random()<m.pvcP*1.4){m.vtLeft=4+Math.floor(Math.random()*8);addEvent(m.id,'TV no sostenida','vt');}
+    else e.comp=true;
+    return {type:'v',rr:rrN*0.62};
+  }
+  const b={type:'n',rr:rrN,st,q,tA};
+  if(e.comp){b.rr=rrN*1.38;e.comp=false;}
+  return b;
+}
+function ecgAdvance(m,dtr){
+  const e=m.ecg; if(!e.buf) return;
+  const pxPerMs=e.w/1500, msPerPx=1/pxPerMs;
+  let px=dtr*1000*pxPerMs+e.acc; const n=Math.floor(px); e.acc=px-n;
+  for(let i=0;i<n;i++){
+    e.tb+=msPerPx;
+    while(e.tb>=e.beat.rr){e.tb-=e.beat.rr;e.beat=nextBeat(m);}
+    e.head=(e.head+1)%e.buf.length;
+    e.buf[e.head]=ecgVal(e.tb,e.beat)+(Math.random()-0.5)*0.025;
+  }
+}
+function ensureECG(m){
+  const c=ECG[m.id]; const w=Math.max(120,Math.round(c.clientWidth||300));
+  if(m.ecg.buf&&m.ecg.w===w) return;
+  m.ecg.w=w; m.ecg.buf=new Float32Array(w); m.ecg.head=0; m.ecg.acc=0;
+  const save=m.pvcTimes.length; ecgAdvance(m,1.55); m.pvcTimes.length=save;
+}
+function drawECG(m){
+  const c=ECG[m.id], dpr=window.devicePixelRatio||1, w=m.ecg.w, h=64;
+  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+  const ctx=c.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#fff7f8'; ctx.fillRect(0,0,w,h);
+  const pxPerMs=w/1500;
+  for(let ms=0,i=0;ms<=1500;ms+=20,i++){const x=Math.round(ms*pxPerMs)+0.5;ctx.strokeStyle=i%5===0?'#f0c3ca':'#f8e0e3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  const y0=h*0.64, amp=h*0.4;
+  for(let mv=-1.5,i=0;mv<=1.6;mv+=0.1,i++){const y=Math.round(y0-mv*amp)+0.5;if(y<0||y>h)continue;ctx.strokeStyle=Math.abs(Math.round(mv*10))%5===0?'#f0c3ca':'#f8e0e3';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  const b=m.ecg.buf; if(!b) return; const head=m.ecg.head, N=b.length, gap=10;
+  ctx.strokeStyle='#2a2431'; ctx.lineWidth=1.6; ctx.lineJoin='round'; ctx.beginPath();
+  let pen=false;
+  for(let i=0;i<N;i++){
+    const ahead=(i-head+N)%N; if(ahead>0&&ahead<=gap){pen=false;continue;}
+    const y=y0-b[i]*amp; if(!pen){ctx.moveTo(i,y);pen=true;} else ctx.lineTo(i,y);
+  }
+  ctx.stroke();
+  ctx.fillStyle=m.id==='A'?css('--a'):css('--b'); ctx.beginPath(); ctx.arc(head,y0-b[head]*amp,2.6,0,Math.PI*2); ctx.fill();
+}
+
+/* ---------- Sprites pixel ---------- */
+function mouseFrame(pose,step,tag){
+  const W=64,H=27,g=new Uint8Array(W*H);
+  const set=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<W&&y>=0&&y<H)g[y*W+x]=c;};
+  const get=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:g[y*W+x];
+  const ell=(cx,cy,rx,ry,c)=>{for(let y=Math.floor(cy-ry)-1;y<=Math.ceil(cy+ry)+1;y++)for(let x=Math.floor(cx-rx)-1;x<=Math.ceil(cx+rx)+1;x++){const dx=(x+0.5-cx)/rx,dy=(y+0.5-cy)/ry;if(dx*dx+dy*dy<=1)set(x,y,c);}};
+  const down=pose==='down', run=pose==='run', idle=pose==='idle';
+  const ox=20, bob=run?[0,-1,0,-1][step]:0;
+  const by=14+bob+(down?3:0);
+  const hx=ox+23, hy=by-2+(down?1:0)+(idle&&step===1?1:0);
+  const earY=hy-5.5+(down?1.5:0);
+  const FUR=1,PINK=2,FAR=8,LEG=12;
+  const cyc=[-3,0,3,0], lift=[0,1,0,0];
+  const leg=(lx,foot,c)=>{const top=Math.round(by+3);for(let y=top;y<=23-foot;y++){set(lx,y,c);set(lx+1,y,c);}const py=24-foot;set(lx,py,PINK);set(lx+1,py,PINK);set(lx+2,py,PINK);};
+  if(!down){
+    const fs=run?(step+2)%4:0;
+    leg(ox+8+(run?cyc[fs]:0),run?lift[fs]:0,FAR);
+    leg(hx-3-(run?cyc[fs]:0),run?lift[(fs+1)%4]:0,FAR);
+  }
+  ell(ox+12,by,11,down?5.5:6.5,FUR);
+  ell(ox+6,by+0.5,7.5,down?5.5:7,FUR);
+  ell(hx,hy,6,5,FUR);
+  ell(hx+5,hy+1.5,3.6,2.8,FUR);
+  ell(hx-2,earY,3.3,3.3,FUR);
+  if(!down){
+    leg(ox+5+(run?cyc[step]:0),run?lift[step]:0,LEG);
+    leg(hx-6-(run?cyc[step]:0),run?lift[(step+1)%4]:0,LEG);
+  }
+  // sombreado por columnas
+  for(let x=0;x<W;x++){let top=-1,bot=-1;for(let y=0;y<H;y++){if(g[y*W+x]===FUR){if(top<0)top=y;bot=y;}}if(top<0)continue;
+    const span=Math.max(1,bot-top);
+    for(let y=top;y<=bot;y++){if(g[y*W+x]!==FUR)continue;const f=(y-top)/span;let c;
+      if(f<0.16)c=14;else if(f<0.34)c=((x+y)&1)?14:15;else if(f<0.68)c=15;else if(f<0.82)c=((x+y)&1)?15:16;else c=16;g[y*W+x]=c;}}
+  if(down){
+    for(const px of [ox-1,ox,ox+1]) set(px,24,PINK);
+    for(const px of [hx+1,hx+2,hx+3]) set(px,24,PINK);
+  }
+  ell(hx-1.7,earY+0.4,1.8,1.9,PINK);
+  set(hx-1,earY-1,13);
+  if(down){set(hx+2,hy,3);set(hx+3,hy,3);}
+  else{set(hx+2,hy-1,4);set(hx+3,hy-1,3);set(hx+2,hy,3);set(hx+3,hy,3);}
+  set(hx+8,hy+1,PINK);set(hx+8,hy+2,13);
+  set(hx-3,earY+3.2,7);set(hx-2,earY+3.2,7);
+  const solid=c=>c!==0&&c!==5&&c!==6&&c!==10&&c!==9;
+  const out=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(g[y*W+x]===0&&(solid(get(x-1,y))||solid(get(x+1,y))||solid(get(x,y-1))||solid(get(x,y+1))))out.push(y*W+x);}
+  out.forEach(i=>g[i]=9);
+  const tp=run?step*1.4:(idle?step*0.8:0);
+  for(let i=0;i<17;i++){const x=ox-4-i, y=Math.round(by+2+i*0.18+Math.sin(i*0.5+tp)*(down?0.4:1.4));
+    if(get(x,y)===0)set(x,y,5); if(i<6&&get(x,y+1)===0)set(x,y+1,10);}
+  if(!down){const wy=hy+1,wv=idle&&step===1?1:0;for(let i=1;i<=5;i++){set(hx+8+i,wy-Math.round(i*0.4)-wv,6);if(i>1)set(hx+8+i,wy+1+Math.round(i*0.3)+wv,6);}}
+  const COL={2:'#f2a9b8',3:'#0b0a0f',4:'#ffffff',5:'#f0a2b2',6:'#c9c6d4',7:tag,8:'#29282f',9:'#121116',10:'#cf7e92',12:'#45434e',13:'#c86f84',14:'#6f6d7c',15:'#4a4854',16:'#33323a'};
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=g[y*W+x];if(!c)continue;cx.fillStyle=COL[c];cx.fillRect(x,y,1,1);}
+  return cv;
+}
+function buildSprites(tag){return {run:[0,1,2,3].map(s=>mouseFrame('run',s,tag)),idle:[0,1].map(s=>mouseFrame('idle',s,tag)),down:mouseFrame('down',0,tag)};}
+
+const HEART=["..XXX...XXX..",".XHHHX.XHHHX.","XHWHHHXHHHHHX","XHWHHHHHHHHHX","XHHHHHHHHHHHX",".XHHHHHHHHHX.","..XHHHHHHHX..","...XHHHHHX...","....XHHHX....",".....XHX.....","......X......"];
+const HEART_FILL=[];HEART.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='H'||ch==='W')HEART_FILL.push([x,y]);}));
+HEART_FILL.sort((a,b)=>Math.hypot(a[0]-7.5,a[1]-9.5)-Math.hypot(b[0]-7.5,b[1]-9.5));
+
+/* ---------- Escena ---------- */
+const SW=200,SH=72,X0=14,X1=188,YB=58;
+const beltY=x=>Math.round(YB-(x-X0)*sim.incline/100*0.7);
+let SPR={}, SCN={}, ECG={};
+function drawHeart(c,m,x0,y0){
+  const beat=(m.anim.heart%1)<0.22;
+  const inf=m.infarct, n=inf?Math.round(HEART_FILL.length*inf.size*1.25):0;
+  const dark=new Set(HEART_FILL.slice(0,n).map(p=>p.join(',')));
+  c.fillStyle='#ffffff';c.fillRect(x0-3,y0-2,19,15);c.fillStyle='#dfe3ea';c.fillRect(x0-3,y0-2,19,1);c.fillRect(x0-3,y0+12,19,1);c.fillRect(x0-3,y0-2,1,15);c.fillRect(x0+15,y0-2,1,15);
+  if(beat){c.fillStyle='#ffc9d0';HEART.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='.')return;for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])c.fillRect(x0+x+dx,y0+y+dy,1,1);}));}
+  HEART.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='.')return;let col=ch==='X'?'#7a2e3a':ch==='W'?'#ffd1d4':'#e8747c';
+    if(dark.has(x+','+y))col=PHASES[inf.phase].heart;c.fillStyle=col;c.fillRect(x0+x,y0+y,1,1);}));
+}
+function drawSyringe(c,s,cx,fy){
+  const t=s.t, P=DRUGS[s.k];
+  const desc=t<0.3?(t/0.3)*5-5:(t<0.9?0:-(t-0.9)/0.4*6);
+  c.globalAlpha=t>0.9?Math.max(0,1-(t-0.9)/0.4):Math.min(1,t/0.12);
+  const sx=cx-6, tip=fy-17+Math.round(desc);
+  c.fillStyle='#8a93a3';c.fillRect(sx,tip-4,1,4);
+  c.fillStyle='#c3c9d4';c.fillRect(sx-1,tip-5,3,1);
+  c.fillStyle='#7a8396';c.fillRect(sx-2,tip-14,5,9);
+  c.fillStyle='#f4f7fb';c.fillRect(sx-1,tip-13,3,7);
+  const used=clamp((t-0.3)/0.6,0,1), lv=Math.round(7*(1-used));
+  c.fillStyle=P.color;c.fillRect(sx-1,tip-6-lv,3,lv);
+  c.fillStyle='#7a8396';c.fillRect(sx,tip-18+Math.round(used*6),1,4);c.fillRect(sx-2,tip-19+Math.round(used*6),5,1);
+  c.globalAlpha=1;
+}
+function drawScene(m,dtr){
+  const c=SCN[m.id]; c.imageSmoothingEnabled=false;
+  c.fillStyle='#f4f7fb';c.fillRect(0,0,SW,SH);
+  c.fillStyle='#e9eef6';for(let x=0;x<SW;x+=20)c.fillRect(x,0,1,SH);for(let y=8;y<SH;y+=16)c.fillRect(0,y,SW,1);
+  c.fillStyle='#e2e7f0';c.fillRect(0,SH-5,SW,5);c.fillStyle='#d1d8e4';c.fillRect(0,SH-5,SW,1);
+  for(let x=X0;x<=X1;x++){const yt=beltY(x);c.fillStyle='#e5edf7';c.fillRect(x,yt-30,1,30);}
+  c.fillStyle='#d2deed';for(let x=X0+29;x<X1;x+=29){const yt=beltY(x);c.fillRect(x,yt-30,1,30);}
+  // patas de la cinta
+  c.fillStyle='#7e889c';for(const lx of [X0+12,X1-15]){const yt=beltY(lx);c.fillRect(lx,yt+9,3,SH-5-(yt+9));}
+  c.fillStyle='#6a7488';for(const lx of [X0+12,X1-15])c.fillRect(lx-2,SH-6,7,1);
+  // rejilla posterior
+  c.fillStyle='#9ea7b8';for(let x=X0+2;x<=X0+16;x+=3){const yt=beltY(x);c.fillRect(x,yt-7,1,7);}for(let x=X0+2;x<=X0+16;x++)c.fillRect(x,beltY(x)-7,1,1);
+  // banda y carcasa
+  const off=Math.floor(sim.beltOff);
+  for(let x=X0;x<=X1;x++){const yt=beltY(x);
+    c.fillStyle='#2f333d';c.fillRect(x,yt,1,1);
+    c.fillStyle=(((x+off)%8)+8)%8<2?'#5a6172':'#3e4350';c.fillRect(x,yt+1,1,2);
+    c.fillStyle='#b4bdcc';c.fillRect(x,yt+3,1,1);
+    c.fillStyle='#939db0';c.fillRect(x,yt+4,1,4);
+    c.fillStyle='#78829a';c.fillRect(x,yt+8,1,1);}
+  for(const rx of [X0,X1-3]){const yt=beltY(rx);c.fillStyle='#596071';c.fillRect(rx,yt,4,4);c.fillStyle='#c3cad7';c.fillRect(rx+1,yt+1,2,2);}
+  // ratón
+  const run=running(m);
+  let target=m.exhausted?X0+24:(sim.speed>0?X1-40-m.fatigue*0.9:100);
+  const sp=m.exhausted?Math.max(20,sim.speed*2.2):40;
+  if(sim.running){const d=target-m.xr;m.xr+=clamp(d,-sp*dtr,sp*dtr);}
+  const cx=Math.round(m.xr), fy=beltY(cx);
+  const S=SPR[m.id]; const img=m.exhausted?S.down:(run?S.run[m.anim.step]:S.idle[m.anim.step]);
+  if(run&&sim.speed>=14){c.fillStyle='#c9d2e0';for(let i=0;i<3;i++){c.fillRect(cx-34-i*5-(off%3),fy-3-(i%2)*3,3,1);}}
+  c.drawImage(img,cx-32,fy-25);
+  const blink=(m.anim.blink%0.8)<0.4;
+  if(!m.exhausted&&m.fatigue>60&&blink){c.fillStyle='#8cc4ef';c.fillRect(cx+6,fy-26,1,2);c.fillRect(cx+12,fy-25,1,2);c.fillStyle='#d6ecfb';c.fillRect(cx+6,fy-27,1,1);}
+  if(m.exhausted&&blink){c.fillStyle='#9aa3b4';c.fillRect(cx+21,fy-8,3,1);c.fillRect(cx+22,fy-6,3,1);}
+  m.syr.forEach(s=>drawSyringe(c,s,cx,fy));
+  // vidrio frontal
+  c.fillStyle='rgba(205,225,246,0.20)';for(let x=X0;x<=X1;x++){const yt=beltY(x);c.fillRect(x,yt-30,1,29);}
+  c.fillStyle='rgba(255,255,255,0.5)';for(let i=0;i<9;i++){const x=X0+44+i;c.fillRect(x,beltY(x)-27+i*2,1,2);const x2=X0+50+i;c.fillRect(x2,beltY(x2)-27+i*2,1,1);}
+  c.fillStyle='#9fb5cf';for(let x=X0;x<=X1;x++)c.fillRect(x,beltY(x)-31,1,1);
+  c.fillStyle='#b7c8dc';c.fillRect(X0,beltY(X0)-31,2,31);c.fillRect(X1-1,beltY(X1)-31,2,31);
+  drawHeart(c,m,SW-16,4);
+}
+
+/* ---------- Eventos, registro y avisos ---------- */
+let lastEv={};
+function addEvent(who,label,kind){
+  const key=who+label; if(lastEv[key]!=null&&sim.t-lastEv[key]<4&&kind==='vt')return; lastEv[key]=sim.t;
+  sim.events.push({t:sim.t,who,label,kind}); if(sim.events.length>300)sim.events.shift();
+}
+let toastT=0;
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200);}
+function condition(m){
+  const p=[];
+  p.push(m.infarct?`IAM ${Math.round(m.infarct.size*100)}% · ${PHASES[m.infarct.phase].short}`:'Sano');
+  p.push(m.exhausted?'agotado':(sim.speed>0?`cinta ${sim.speed} m/min${sim.incline?' · '+sim.incline+'%':''}`:'reposo'));
+  for(const k in DRUGS) if(eff(m,k)>0.05) p.push(DRUGS[k].name.split(' ')[0].toLowerCase());
+  return p.join(' · ');
+}
+const LOGCOLS=[['t','Tiempo'],['id','Ratón'],['cond','Condición'],['HR','FC (lpm)',0],['SV','VS (µL)',1],['CO','GC (mL/min)',1],['MAP','PAM (mmHg)',0],['EF','FE (%)',0],['LVEDP','PFDVI (mmHg)',1],['SpO2','SpO₂ (%)',0],['lac','Lactato (mmol/L)',1],['K','K⁺ (mmol/L)',1],['pvc','EV/min',0],['dist','Distancia (m)',0]];
+function logRow(m,note){const r={t:sim.t,id:m.id,cond:note||condition(m)};LOGCOLS.slice(3).forEach(([k])=>r[k]=m.v[k]);return r;}
+function renderLog(){
+  $('#logTable thead').innerHTML='<tr>'+LOGCOLS.map(c=>`<th scope="col">${c[1]}</th>`).join('')+'</tr>';
+  $('#logTable tbody').innerHTML=sim.log.map(r=>'<tr>'+LOGCOLS.map(([k,,d])=>{
+    if(k==='t')return `<td class="num">${mmss(r.t)}</td>`;
+    if(k==='id')return `<td><b class="${r.id==='A'?'colA':'colB'}">${r.id}</b></td>`;
+    if(k==='cond')return `<td>${r.cond}</td>`;
+    return `<td class="num">${fmt(r[k],d)}</td>`;}).join('')+'</tr>').join('')||`<tr><td colspan="${LOGCOLS.length}">Sin mediciones. Use «Registrar medición».</td></tr>`;
+}
+function snapshot(){targets().forEach(m=>sim.log.push(logRow(m)));renderLog();toast(`Medición registrada a las ${mmss(sim.t)} (${targets().map(m=>'Ratón '+m.id).join(' y ')}).`);}
+
+/* ---------- Acciones ---------- */
+function setSpeed(v){
+  const prev=sim.speed; sim.speed=v; $('#speed').value=v; $('#speedOut').textContent=v+' m/min';
+  if(prev===0&&v>0){sim.runStart=sim.t;all().forEach(m=>{m.dist=0;m.exhaustT=null;m.exhaustDist=null;});}
+}
+function injectDrug(k){
+  const dose=sim.doses[k];
+  targets().forEach(m=>{m.drugs[k].D+=DOSES[dose];m.syr.push({k,t:0});addEvent(m.id,DRUGS[k].name.split(' ')[0],k);});
+  toast(`${DRUGS[k].name} (dosis ${DOSE_NAME[dose]}) inyectada a ${targets().map(m=>'Ratón '+m.id).join(' y ')}.`);
+}
+function doInfarct(){
+  const size=+$('#infSize').value/100; const done=[];
+  targets().forEach(m=>{if(m.infarct)return;m.infarct={size,phase:'aguda',t:sim.t};done.push(m.id);addEvent(m.id,'Ligadura DA','inf');});
+  disSync();
+  if(done.length)toast(`Ligadura de la arteria DA en ${done.map(i=>'Ratón '+i).join(' y ')}: infarto del ${Math.round(size*100)}% del ventrículo izquierdo.`);
+  else toast('El ratón seleccionado ya tiene un infarto. Use «Reiniciar ratón» para empezar de nuevo.');
+  updateControls();
+}
+function setPhase(ph){
+  let n=0; targets().forEach(m=>{if(m.infarct){m.infarct.phase=ph;n++;addEvent(m.id,PHASES[ph].short,'inf');}});
+  disSync();
+  if(n)toast(`Ahora se observa la fase de ${PHASES[ph].name} tras la ligadura.`);
+  updateControls();
+}
+function resetMouse(id){mice[id]=newMouse(id);ensureECG(mice[id]);addEvent(id,'Reinicio','reset');if(DIS.ready)disSync();}
+function resetAll(){
+  sim.t=0;sim.hist=[];sim.events=[];sim.log=[];sim.lastSample=-99;sim.proto=null;lastEv={};setSpeed(0);
+  mice.A=newMouse('A');mice.B=newMouse('B');ensureECG(mice.A);ensureECG(mice.B);
+  sim.log.push(logRow(mice.A,'Línea base · sano · reposo'),logRow(mice.B,'Línea base · sano · reposo'));
+  sample();renderLog();if(DIS.ready)disSync();
+}
+function sample(){
+  const s={t:sim.t};for(const id of ['A','B']){const o={};TREND_KEYS.forEach(k=>o[k]=mice[id].v[k]);s[id]=o;}
+  sim.hist.push(s); if(sim.hist.length>1800)sim.hist.shift(); sim.lastSample=sim.t;
+}
+
+/* ---------- Interfaz ---------- */
+function buildUI(){
+  $('#rig').innerHTML=['A','B'].map(id=>`
+  <article class="lane" data-m="${id}" aria-labelledby="h${id}">
+    <header class="lane-head"><span class="tag" aria-hidden="true">${id}</span>
+      <div class="lane-id"><h2 id="h${id}">Ratón ${id}</h2><p class="meta">C57BL/6J · macho · ${id==='A'?26:27} g · telemetría implantada</p></div>
+      <span class="status" id="st${id}">Reposo</span></header>
+    <canvas class="scene" id="sc${id}" width="200" height="72" role="img" aria-label="Ratón ${id} sobre la cinta de correr"></canvas>
+    <div class="chips" id="bd${id}"></div>
+    <div class="vitals">${['HR','SV','CO','MAP','EF','SpO2'].map(k=>`<div class="vt"><span class="vl">${VARS[k].label}</span><span class="vd" id="d${id}${k}"></span><span class="vv" id="v${id}${k}">—</span><span class="vu">${VARS[k].unit}</span></div>`).join('')}</div>
+    <div class="ecg-wrap"><div class="ecg-top"><span>ECG · derivación II · 1,5 s</span><span id="pvc${id}">0 EV/min</span></div><canvas class="ecg" id="ec${id}" aria-label="Electrocardiograma del ratón ${id}"></canvas></div>
+    <div class="fat"><span class="fl">Fatiga</span><div class="bar"><i id="fg${id}"></i></div><span class="fv mono" id="fgt${id}">0%</span><span class="fd mono" id="ds${id}">0 m</span></div>
+  </article>`).join('');
+  $('#drugBlk').insertAdjacentHTML('beforeend',Object.entries(DRUGS).map(([k,d])=>`
+    <div class="drug d-${k}">
+      <div class="drug-head"><span class="dname ${k}">${d.name}</span><span class="mech">${d.mech}</span></div>
+      <p class="hint">${d.txt}</p>
+      <div class="row"><div class="seg" data-dose="${k}" role="group" aria-label="Dosis de ${d.name}">${['baja','media','alta'].map(x=>`<button data-v="${x}" aria-pressed="${x==='media'}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+        <button class="btn ${k}" data-inj="${k}">Inyectar</button></div>
+      <div class="effs"><span>A</span><div class="bar"><i id="ef${k}A"></i></div><span>B</span><div class="bar"><i id="ef${k}B"></i></div></div>
+    </div>`).join(''));
+  const opts=k=>TREND_KEYS.map(x=>`<option value="${x}"${x===k?' selected':''}>${VARS[x].label} (${VARS[x].unit})</option>`).join('');
+  $('#sels').innerHTML=[['s1','HR','Panel superior'],['s2','SV','Panel medio'],['s3','CO','Panel inferior']].map(([id,k,l])=>`<label for="${id}">${l}<select id="${id}">${opts(k)}</select></label>`).join('')+`<span style="margin-left:auto;display:flex;gap:12px;align-items:center"><span class="colA">━ Ratón A</span><span class="colB">━ Ratón B</span></span>`;
+  $('#mon').innerHTML=['A','B'].map(id=>`<div class="mon-row" data-m="${id}"><span class="tag" id="mt${id}" style="--mc:var(--${id.toLowerCase()});--mc-soft:var(--${id.toLowerCase()}-soft)">${id}</span>${['HR','SV','CO','MAP','EF'].map(k=>`<span class="mon-v"><b id="m${id}${k}">—</b><small>${VARS[k].label} ${VARS[k].unit}</small></span>`).join('')}</div>`).join('')+'<span class="mon-hint">Toque para ver los ratones</span>';
+  SCN.A=$('#scA').getContext('2d');SCN.B=$('#scB').getContext('2d');ECG.A=$('#ecA');ECG.B=$('#ecB');
+  SPR.A=buildSprites('#5b8fd6');SPR.B=buildSprites('#e0705f');
+}
+function pressSeg(seg,attr,val){seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val))));}
+function wire(){
+  $('#rateSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sim.rate=+b.dataset.r;pressSeg($('#rateSeg'),'r',b.dataset.r);});
+  $('#btnPause').addEventListener('click',()=>{sim.running=!sim.running;$('#btnPause').textContent=sim.running?'Pausar':'Reanudar';});
+  $('#targetSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sim.target=b.dataset.t;pressSeg($('#targetSeg'),'t',b.dataset.t);
+    if(b.dataset.t!=='both'){sim.interp=b.dataset.t;pressSeg($('#interpSeg'),'t',b.dataset.t);} updateControls();renderInterp();});
+  $('#interpSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sim.interp=b.dataset.t;pressSeg($('#interpSeg'),'t',b.dataset.t);renderInterp();});
+  $('#speed').addEventListener('input',e=>{sim.proto=null;setSpeed(+e.target.value);updateProto();});
+  $('#speed').addEventListener('change',e=>{addEvent('A·B',+e.target.value?`Cinta ${e.target.value} m/min`:'Cinta detenida','speed');});
+  $('#inclSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sim.incline=+b.dataset.i;pressSeg($('#inclSeg'),'i',b.dataset.i);addEvent('A·B',`Pendiente ${sim.incline}%`,'speed');});
+  $('#btnProto').addEventListener('click',()=>{all().forEach(m=>{m.exhausted=false;m.fatigue=Math.min(m.fatigue,20);});sim.speed=0;setSpeed(10);sim.proto={t0:sim.t};addEvent('A·B','Inicio prueba incremental','speed');updateProto();toast('Prueba incremental iniciada: 10 m/min, +2 m/min cada 2 min.');});
+  $('#btnStop').addEventListener('click',()=>{sim.proto=null;setSpeed(0);addEvent('A·B','Cinta detenida','speed');updateProto();});
+  $('#infSize').addEventListener('input',e=>$('#infOut').textContent=e.target.value+'% del VI');
+  $('#btnInfarct').addEventListener('click',doInfarct);
+  $('#phaseSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setPhase(b.dataset.ph);});
+  $$('[data-dose]').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sim.doses[seg.dataset.dose]=b.dataset.v;pressSeg(seg,'v',b.dataset.v);}));
+  $$('[data-inj]').forEach(b=>b.addEventListener('click',()=>injectDrug(b.dataset.inj)));
+  $('#btnSnap').addEventListener('click',snapshot);$('#btnSnap2').addEventListener('click',snapshot);
+  $('#btnBase').addEventListener('click',()=>{targets().forEach(m=>{m.base={...m.v};addEvent(m.id,'Nueva línea base','reset');});toast('Línea base actualizada: los Δ se calculan desde ahora.');});
+  $('#btnResetT').addEventListener('click',()=>{targets().forEach(m=>resetMouse(m.id));updateControls();toast(`${targets().map(m=>'Ratón '+m.id).join(' y ')} reemplazado por un ratón sano.`);});
+  $('#btnResetAll').addEventListener('click',()=>{resetAll();updateControls();toast('Experimento reiniciado con dos ratones sanos.');});
+  $$('.tabs button').forEach(b=>b.addEventListener('click',()=>{sim.tab=b.dataset.tab;$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+    $('#panelChart').hidden=sim.tab==='log';$('#panelLog').hidden=sim.tab!=='log';$('#sels').hidden=sim.tab!=='trend';drawChart();}));
+  ['s1','s2','s3'].forEach(id=>$('#'+id).addEventListener('change',drawChart));
+  $('#btnCopy').addEventListener('click',()=>{
+    const tsv=[LOGCOLS.map(c=>c[1]).join('\t'),...sim.log.map(r=>LOGCOLS.map(([k,,d])=>k==='t'?mmss(r.t):(k==='id'||k==='cond')?r[k]:fmt(r[k],d)).join('\t'))].join('\n');
+    const fb=()=>{$('#copyFallback').innerHTML='<textarea class="fallback" readonly aria-label="Tabla para copiar"></textarea>';const ta=$('#copyFallback textarea');ta.value=tsv;ta.focus();ta.select();toast('Texto seleccionado: cópielo con Ctrl+C o Cmd+C.');};
+    try{navigator.clipboard.writeText(tsv).then(()=>toast('Tabla copiada. Péguela en Excel o Google Sheets.'),fb);}catch(e){fb();}
+  });
+  $('#btnClearLog').addEventListener('click',()=>{sim.log=[];renderLog();});
+  window.addEventListener('resize',()=>{all().forEach(ensureECG);drawChart();if(DIS.ready)disLabels();});
+  const mq=window.matchMedia('(max-width:979px)');let rigVis=true,disVis=false;
+  const monSet=()=>{const show=mq.matches&&!rigVis&&!disVis;$('#mon').hidden=!show;document.body.classList.toggle('has-mon',show);};
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(es=>{rigVis=es[0].isIntersecting;monSet();},{threshold:0.08}).observe($('#rig'));
+    new IntersectionObserver(es=>{disVis=es[0].isIntersecting;monSet();},{threshold:0}).observe($('#diseccion'));
+  }
+  (mq.addEventListener?mq.addEventListener('change',monSet):mq.addListener(monSet));
+  const goRig=()=>{const rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;$('#rig').scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});};
+  $('#mon').addEventListener('click',goRig);$('#mon').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goRig();}});
+  $('#disSwitch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#hearts').dataset.show=b.dataset.h;pressSeg($('#disSwitch'),'h',b.dataset.h);if(DIS.ready){disLabels();}});
+}
+function updateProto(){
+  const el=$('#protoInfo');
+  if(sim.proto){const st=Math.floor((sim.t-sim.proto.t0)/120)+1;el.innerHTML=`<b>Prueba en curso</b> · etapa ${st} · ${sim.speed} m/min · ${mmss(sim.t-sim.proto.t0)}`;}
+  else el.textContent='Protocolo: parte en 10 m/min y sube 2 m/min cada 2 min hasta el agotamiento.';
+}
+function updateControls(){
+  const tg=targets(); const anyFree=tg.some(m=>!m.infarct);
+  $('#btnInfarct').disabled=!anyFree; $('#btnInfarct').textContent=anyFree?'Ligar arteria DA':'Infarto ya inducido';
+  const inf=tg.find(m=>m.infarct);
+  $$('#phaseSeg button').forEach(b=>{b.disabled=!inf;b.setAttribute('aria-pressed',String(!!inf&&inf.infarct.phase===b.dataset.ph));});
+}
+function updateLanes(){
+  const now=performance.now();
+  for(const m of all()){
+    m.pvcTimes=m.pvcTimes.filter(t=>now-t<60000); m.v.pvc=m.pvcTimes.length;
+    const id=m.id, st=$('#st'+id);
+    let cls='',txt='Reposo';
+    if(m.exhausted){cls='dead';txt='Agotado';} else if(sim.speed>0&&m.fatigue>60){cls='tired';txt='Fatigado';} else if(sim.speed>0){cls='run';txt='Corriendo';}
+    st.className='status '+cls; st.textContent=txt;
+    for(const k of ['HR','SV','CO','MAP','EF','SpO2']){
+      $('#v'+id+k).textContent=fmt(m.v[k],VARS[k].dec);
+      const b=m.base[k], p=b?(m.v[k]-b)/b*100:0, d=$('#d'+id+k);
+      d.textContent=Math.abs(p)<1?'':(p>0?'+':'−')+fmt(Math.abs(p),0)+'%'; d.className='vd '+(p>=1?'up':p<=-1?'down':'');
+    }
+    const chips=[];
+    if(m.infarct)chips.push(`<span class="chip inf">IAM ${Math.round(m.infarct.size*100)}% · ${PHASES[m.infarct.phase].short}</span>`);
+    for(const k in DRUGS){const e=eff(m,k);if(e>0.03)chips.push(`<span class="chip ${k}">${DRUGS[k].name.split(' ')[0]} ${fmt(e*100,0)}%</span>`);}
+    if(!chips.length)chips.push(`<span class="chip none">${id==='A'?'Control sin intervención':'Sin intervención'}</span>`);
+    $('#bd'+id).innerHTML=chips.join('');
+    $('#fg'+id).style.width=m.fatigue.toFixed(1)+'%';
+    $('#fgt'+id).textContent=fmt(m.fatigue,0)+'%';
+    $('#ds'+id).textContent=m.exhaustT!=null?`agotado ${mmss(m.exhaustT)} · ${fmt(m.exhaustDist,0)} m`:`${fmt(m.dist,0)} m`;
+    $('#pvc'+id).textContent=`${m.v.pvc} EV/min`;
+    if(!$('#mon').hidden){for(const k of ['HR','SV','CO','MAP','EF']){const el=$('#m'+id+k),b=m.base[k],pc=b?(m.v[k]-b)/b*100:0;el.textContent=fmt(m.v[k],VARS[k].dec);el.className=pc>=3?'up':pc<=-3?'down':'';}
+      $('#mt'+id).className='tag '+(m.exhausted?'dead':(sim.speed>0?'run':''));}
+    for(const k in DRUGS)$('#ef'+k+id).style.width=(eff(m,k)*100).toFixed(0)+'%';
+  }
+  $('#clock').textContent=mmss(sim.t);
+}
+function cell(m,k){
+  const M=VARS[k],v=m.v[k],b=m.base[k];let flag='';
+  if(M.ref){if(v<M.ref[0]-1e-9)flag='lo';else if(v>M.ref[1]+1e-9)flag='hi';}
+  const val=`<td class="val ${flag}">${fmt(v,M.dec)}${flag?`<span class="flag">${flag==='hi'?'alto':'bajo'}</span>`:''}</td>`;
+  let dl;
+  if(M.abs){const dd=v-b;dl=Math.abs(dd)<Math.pow(10,-M.dec)/2?'≈':(dd>0?'+':'−')+fmt(Math.abs(dd),M.dec);}
+  else{const p=b?(v-b)/b*100:0;dl=Math.abs(p)<1?'≈ 0%':(p>0?'↑ +':'↓ −')+fmt(Math.abs(p),0)+'%';}
+  return val+`<td class="dl">${dl}</td>`;
+}
+function updateTable(){
+  let h='';
+  for(const [g,keys] of ROWS){h+=`<tr class="grp"><th colspan="7" scope="colgroup">${g}</th></tr>`;
+    for(const k of keys){const M=VARS[k],rd=M.rdec??M.dec;
+      h+=`<tr><th scope="row">${M.label}<span class="u">${M.unit}</span></th><td class="ref">${M.ref?fmt(M.ref[0],rd)+'–'+fmt(M.ref[1],rd):'—'}</td><td class="ref">${M.hum}</td>${cell(mice.A,k)}${cell(mice.B,k)}</tr>`;}}
+  $('#varBody').innerHTML=h;
+}
+
+/* ---------- Lectura fisiológica ---------- */
+function interpret(m){
+  const v=m.v,b=m.base,out=[];
+  const pc=k=>b[k]?(v[k]-b[k])/b[k]*100:0;
+  const sg=k=>{const p=pc(k);return Math.abs(p)<1?'sin cambio':(p>0?'+':'−')+fmt(Math.abs(p),0)+'%';};
+  const f=k=>fmt(v[k],VARS[k].dec);
+  if(m.infarct){
+    const P=PHASES[m.infarct.phase];
+    out.push({k:'inf',t:`<b>Infarto del ${Math.round(m.infarct.size*100)}% del VI, fase ${P.name}.</b> La pérdida de miocardio contráctil deja la contractilidad en ${fmt(v.C*100,0)}% de lo normal. El VS es ${f('SV')} µL (${sg('SV')}) y la FE ${f('EF')}%.`});
+    out.push({k:'inf',t:{
+      aguda:`El miocardio isquémico está rígido (PFDVI ${f('LVEDP')} mmHg) y eléctricamente inestable: el ECG muestra elevación del segmento ST y aparecen extrasístoles (${v.pvc} en el último minuto).`,
+      h24:`La troponina I llega a su máximo (${f('trop')} ng/mL) y se forman ondas Q por necrosis transmural. La inestabilidad eléctrica disminuye.`,
+      d7:`Comienza el remodelado: el VI se dilata (VFD ${f('EDV')} µL) y el sistema renina–angiotensina–aldosterona retiene volumen.`,
+      d28:`El VI quedó dilatado (VFD ${f('EDV')} µL). La mayor precarga sostiene parte del VS por Frank–Starling, pero la FE se mantiene baja.`}[m.infarct.phase]});
+  }
+  if(v.HR-b.HR>25&&v.W<0.05&&eff(m,'adr')<0.05)
+    out.push({k:'baro',t:`<b>Compensación refleja.</b> La caída de la PAM (${f('MAP')} mmHg) activa el barorreflejo y el simpático: FC ${f('HR')} lpm (${sg('HR')}) y RVS ${sg('SVR')}.`});
+  const A=eff(m,'adr');
+  if(A>0.05){let t=`<b>Adrenalina activa (${fmt(A*100,0)}% del efecto máximo).</b> Estimula β1: FC ${f('HR')} lpm (${sg('HR')}) y mayor contractilidad; VS ${sg('SV')} y GC ${sg('CO')}. `;
+    t+=m.drugs.adr.E>0.45?`A esta concentración domina el efecto α1: vasoconstricción, RVS ${sg('SVR')} y PAS ${f('SBP')} mmHg.`:`A esta concentración domina la vasodilatación β2 del músculo esquelético: RVS ${sg('SVR')}.`;
+    if(m.infarct)t+=` En el corazón infartado sube el consumo de O₂ miocárdico (doble producto ${fmt(v.DP,0)}) sobre una reserva coronaria reducida: ${v.pvc} extrasístoles en el último minuto.`;
+    out.push({k:'adr',t});}
+  const V=eff(m,'vas');
+  if(V>0.05){let t=`<b>Nitroprusiato activo (${fmt(V*100,0)}%).</b> El óxido nítrico relaja arteriolas y venas: RVS ${sg('SVR')} y VFD ${sg('EDV')}. `;
+    t+=m.infarct?`El VI infartado es muy sensible a la poscarga: al bajar la RVS el VS cambia ${sg('SV')} y la PFDVI queda en ${f('LVEDP')} mmHg. Es la base del uso de vasodilatadores en la insuficiencia cardiaca.`
+      :`En el corazón sano la menor precarga contrarresta la menor poscarga: el VS cambia poco (${sg('SV')}), la PAM cae (${sg('MAP')}) y aparece taquicardia refleja (FC ${sg('HR')}).`;
+    out.push({k:'vas',t});}
+  const Al=eff(m,'ald');
+  if(Al>0.05){let t=`<b>Aldosterona activa (${fmt(Al*100,0)}%).</b> En el túbulo colector retiene Na⁺ y agua y elimina K⁺: la volemia aumenta y el VFD cambia ${sg('EDV')}. K⁺ plasmático ${f('K')} mmol/L${v.K<3.5?' (hipopotasemia: aplana la onda T y favorece arritmias)':''}. `;
+    t+=m.infarct?`En el VI infartado la curva de Frank–Starling es plana: el VS cambia ${sg('SV')} mientras la PFDVI sube a ${f('LVEDP')} mmHg.`
+      :`En el corazón sano la mayor precarga aumenta el VS por Frank–Starling (${sg('SV')}) y la PAM sube (${sg('MAP')}).`;
+    out.push({k:'ald',t});}
+  if(v.isch>0.03)out.push({k:'bad',t:`<b>Isquemia por demanda.</b> El doble producto (${fmt(v.DP,0)}) supera la reserva coronaria del corazón infartado: el ST se deprime y la contractilidad cae.`});
+  if(v.LVEDP>16)out.push({k:'bad',t:`<b>Congestión pulmonar.</b> Con PFDVI de ${f('LVEDP')} mmHg el líquido pasa al intersticio pulmonar: SpO₂ ${f('SpO2')}% y FR ${f('RR')} rpm.`});
+  if(m.exhausted)out.push({k:'ex',t:`<b>Agotado.</b> ${m.exhaustT!=null?`Se detuvo a los ${mmss(m.exhaustT)} de carrera con ${fmt(m.exhaustDist,0)} m recorridos. `:''}Se recupera mientras el lactato (${f('lac')} mmol/L) se elimina.`});
+  else if(v.W>0.05){const cov=Math.min(100,v.ach/v.demand*100);
+    let t=`<b>Ejercicio a ${sim.speed} m/min${sim.incline?` con ${sim.incline}% de pendiente`:''}.</b> La demanda de O₂ es ${fmt(v.demand,0)} mL/kg/min y la entrega cubre ${fmt(cov,0)}% de lo necesario (GC ${f('CO')} mL/min). `;
+    t+=cov<99?`El déficit obliga al metabolismo anaeróbico: lactato ${f('lac')} mmol/L y fatiga ${fmt(m.fatigue,0)}%.`:`La entrega cubre la demanda y el lactato se mantiene en ${f('lac')} mmol/L.`;
+    out.push({k:'ex',t});}
+  if(!out.length)out.push({k:'ok',t:`<b>Ratón sano en reposo.</b> Un C57BL/6 consciente de 25 a 30 g tiene una FC de 600 a 700 lpm, un VS de unos 25 µL (0,025 mL) y un GC de unos 16 mL/min. Por kilo de peso, su VS (${fmt(v.SVi,2)} mL/kg) es casi igual al humano, mientras que su FC y su GC por kilo son unas 10 veces mayores. Induzca un infarto, haga correr al ratón o administre un fármaco para observar los cambios.`});
+  return out;
+}
+function renderInterp(){$('#interpList').innerHTML=interpret(mice[sim.interp]).map(o=>`<li data-k="${o.k}"><span>${o.t}</span></li>`).join('');}
+
+/* ---------- Gráficos ---------- */
+let C={};
+function readColors(){C={paper:css('--paper'),ink:css('--ink'),ink2:css('--ink2'),ink3:css('--ink3'),line:css('--line'),a:css('--a'),b:css('--b'),okSoft:css('--ok-soft'),inf:css('--inf'),accent:css('--accent')};}
+const EVCOL={inf:'#c2434f',adr:'#d08a22',vas:'#2f9a80',ald:'#7d63c4',exh:'#8a879a',vt:'#c2434f',speed:'#2f777e',reset:'#8a879a'};
+function prep(c,h){const dpr=window.devicePixelRatio||1,w=Math.max(260,c.clientWidth);if(c._w!==w||c._h!==h||c._d!==dpr){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.height=h+'px';c._w=w;c._h=h;c._d=dpr;}const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,w,h};}
+function nice(min,max,n){if(!(max-min>1e-9))max=min+1;const raw=(max-min)/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),r=raw/mag,step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step,ticks=[];for(let v=lo;v<=hi+step*1e-6;v+=step)ticks.push(+v.toFixed(10));return {lo,hi,ticks,step};}
+const chartH=()=>window.innerWidth<640?360:430;
+const MONO='11px "IBM Plex Mono", ui-monospace, monospace', SANS='700 12px "Atkinson Hyperlegible", system-ui, sans-serif';
+function drawChart(){if(sim.tab==='trend')drawTrends();else if(sim.tab==='pv')drawPV();else if(sim.tab==='fs')drawFS();
+  $('#chartCap').textContent={trend:'Las franjas verdes marcan el rango de referencia. Las líneas punteadas verticales marcan cada intervención (A, B o ambos). El eje horizontal es el tiempo simulado.',
+    pv:'Bucle presión–volumen del ventrículo izquierdo. El ancho del bucle es el volumen sistólico y la línea punteada es la relación presión–volumen de fin de sístole: su pendiente refleja la contractilidad. Los bucles tenues muestran la línea base.',
+    fs:'Curva de Frank–Starling: volumen sistólico según el volumen de fin de diástole, con la contractilidad y la poscarga actuales de cada ratón. El punto marca dónde opera el corazón ahora. La curva gris es un corazón sano de referencia.',log:''}[sim.tab];}
+function drawTrends(){
+  const {ctx,w,h}=prep($('#chart'),chartH());ctx.fillStyle=C.paper;ctx.fillRect(0,0,w,h);
+  const H=sim.hist; if(!H.length)return;
+  const padL=50,padR=70,padT=34,padB=26,gap=16;
+  const t0=H[0].t,t1=Math.max(H[H.length-1].t,t0+180), X=t=>padL+(t-t0)/(t1-t0)*(w-padL-padR);
+  const sh=(h-padT-padB-gap*2)/3, keys=[$('#s1').value,$('#s2').value,$('#s3').value];
+  // eventos
+  ctx.font=MONO;ctx.textBaseline='middle';let lastX=[-999,-999];
+  sim.events.filter(e=>e.t>=t0).forEach(e=>{const x=Math.round(X(e.t))+0.5;const col=EVCOL[e.kind]||C.ink3;
+    ctx.strokeStyle=col;ctx.globalAlpha=0.55;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,padT-6);ctx.lineTo(x,h-padB);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    const lab=`${e.who} ${e.label}`, tw=ctx.measureText(lab).width;
+    const row=x-lastX[0]>tw+8?0:(x-lastX[1]>tw+8?1:-1); if(row<0)return; lastX[row]=x;
+    ctx.fillStyle=col;ctx.textAlign='left';ctx.fillText(lab,Math.min(x+3,w-tw-2),8+row*13);});
+  keys.forEach((k,i)=>{
+    const top=padT+i*(sh+gap),bot=top+sh,M=VARS[k];let mn=Infinity,mx=-Infinity;
+    for(const s of H)for(const id of['A','B']){const v=s[id][k];if(v<mn)mn=v;if(v>mx)mx=v;}
+    if(M.ref){mn=Math.min(mn,M.ref[0]);mx=Math.max(mx,M.ref[1]);}
+    const pd=(mx-mn)*0.08||1,nk=nice(mn-pd,mx+pd,3),Y=v=>bot-(v-nk.lo)/(nk.hi-nk.lo)*sh;
+    if(M.ref){ctx.fillStyle=C.okSoft;ctx.fillRect(padL,Y(M.ref[1]),w-padL-padR,Y(M.ref[0])-Y(M.ref[1]));}
+    const dd=nk.step<0.1?2:nk.step<1?1:0;ctx.font=MONO;ctx.textAlign='right';ctx.lineWidth=1;
+    for(const tv of nk.ticks){const y=Math.round(Y(tv))+0.5;ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillStyle=C.ink3;ctx.fillText(fmt(tv,dd),padL-6,y);}
+    ctx.textAlign='left';ctx.fillStyle=C.ink;ctx.font=SANS;ctx.fillText(`${M.label} · ${M.unit}`,padL+6,top+9);
+    const ends=[];
+    for(const id of['A','B']){ctx.strokeStyle=id==='A'?C.a:C.b;ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();
+      H.forEach((s,j)=>{const x=X(s.t),y=Y(s[id][k]);j?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+      const L=H[H.length-1];ends.push({id,x:X(L.t),y:Y(L[id][k]),v:L[id][k]});}
+    if(Math.abs(ends[0].y-ends[1].y)<13){const mid=(ends[0].y+ends[1].y)/2,s=ends[0].y<=ends[1].y?-1:1;ends[0].ly=mid+s*7;ends[1].ly=mid-s*7;}
+    ctx.font=MONO;ends.forEach(e=>{ctx.fillStyle=e.id==='A'?C.a:C.b;ctx.beginPath();ctx.arc(e.x,e.y,3.5,0,7);ctx.fill();ctx.fillText(`${e.id} ${fmt(e.v,M.dec)}`,w-padR+8,e.ly??e.y);});
+  });
+  const span=(t1-t0)/60, steps=[0.25,0.5,1,2,5,10,15,30];let st=steps.find(s=>(w-padL-padR)/(span/s)>70)||30;
+  ctx.fillStyle=C.ink3;ctx.font=MONO;ctx.textAlign='center';
+  for(let mm=Math.ceil(t0/60/st)*st;mm<=t1/60+1e-9;mm+=st)ctx.fillText(mmss(mm*60),X(mm*60),h-10);
+}
+function pvLoop(v){
+  const EDV=v.EDV,ESV=v.ESV,SV=EDV-ESV,DBP=v.DBP,SBP=v.SBP,ED=v.LVEDP,P0=Math.min(3,ED*0.5),k=0.06,pts=[];
+  for(let i=0;i<=20;i++){const vv=ESV+SV*i/20;pts.push([vv,P0+(ED-P0)*(Math.exp(k*(vv-ESV))-1)/(Math.exp(k*SV)-1)]);}
+  for(let i=0;i<=24;i++){const u=i/24;pts.push([EDV-SV*u,DBP+(SBP-DBP)*Math.sin(u*Math.PI*0.6)]);}
+  pts.push([ESV,P0]);return pts;
+}
+function axes(ctx,w,h,pad,xr,yr,xl,yl){
+  const xs=nice(0,xr,6),ys=nice(0,yr,5),X=v=>pad.l+v/xs.hi*(w-pad.l-pad.r),Y=p=>h-pad.b-p/ys.hi*(h-pad.t-pad.b);
+  ctx.font=MONO;ctx.lineWidth=1;
+  xs.ticks.forEach(t=>{const x=Math.round(X(t))+0.5;ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,h-pad.b);ctx.stroke();ctx.fillStyle=C.ink3;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(fmt(t,0),x,h-pad.b+6);});
+  ys.ticks.forEach(t=>{const y=Math.round(Y(t))+0.5;ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillStyle=C.ink3;ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(fmt(t,0),pad.l-6,y);});
+  ctx.fillStyle=C.ink2;ctx.font=SANS;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(xl,(pad.l+w-pad.r)/2,h-6);
+  ctx.save();ctx.translate(14,(pad.t+h-pad.b)/2);ctx.rotate(-Math.PI/2);ctx.fillText(yl,0,0);ctx.restore();
+  return {X,Y};
+}
+function legend(ctx,w,items){ctx.font=SANS;ctx.textBaseline='middle';ctx.textAlign='left';let x=w-14;for(let i=items.length-1;i>=0;i--){const it=items[i],tw=ctx.measureText(it.t).width;x-=tw;ctx.fillStyle=it.c;ctx.fillText(it.t,x,14);x-=22;ctx.strokeStyle=it.c;ctx.lineWidth=2;ctx.setLineDash(it.dash||[]);ctx.beginPath();ctx.moveTo(x,14);ctx.lineTo(x+16,14);ctx.stroke();ctx.setLineDash([]);x-=14;}}
+function path(ctx,pts,X,Y,close){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));if(close)ctx.closePath();}
+function drawPV(){
+  const {ctx,w,h}=prep($('#chart'),chartH());ctx.fillStyle=C.paper;ctx.fillRect(0,0,w,h);
+  const ms=all(),pad={l:58,r:20,t:34,b:44};
+  const xr=Math.max(70,...ms.map(m=>Math.max(m.v.EDV,m.base.EDV)*1.15)),yr=Math.max(150,...ms.map(m=>Math.max(m.v.SBP,m.base.SBP)*1.12));
+  const {X,Y}=axes(ctx,w,h,pad,xr,yr,'Volumen del VI (µL)','Presión del VI (mmHg)');
+  ctx.save();ctx.beginPath();ctx.rect(pad.l,pad.t,w-pad.l-pad.r,h-pad.t-pad.b);ctx.clip();
+  ms.forEach(m=>{const col=m.id==='A'?C.a:C.b;
+    ctx.strokeStyle=col;ctx.globalAlpha=0.35;ctx.lineWidth=1.3;ctx.setLineDash([4,4]);path(ctx,pvLoop(m.base),X,Y,true);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    const L=pvLoop(m.v),ESP=m.v.DBP+(m.v.SBP-m.v.DBP)*Math.sin(Math.PI*0.6),V0=2,Ees=ESP/Math.max(2,m.v.ESV-V0);
+    ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(X(V0),Y(0));ctx.lineTo(X(V0+yr/Ees),Y(yr));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=col;ctx.globalAlpha=0.12;path(ctx,L,X,Y,true);ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=2.4;ctx.strokeStyle=col;path(ctx,L,X,Y,true);ctx.stroke();
+    ctx.beginPath();ctx.arc(X(m.v.EDV),Y(m.v.LVEDP),3.5,0,7);ctx.fill();ctx.beginPath();ctx.arc(X(m.v.ESV),Y(ESP),3.5,0,7);ctx.fill();
+  });
+  ctx.restore();
+  ctx.font=MONO;ctx.textAlign='left';ctx.textBaseline='middle';
+  ms.forEach((m,i)=>{ctx.fillStyle=m.id==='A'?C.a:C.b;ctx.fillText(`${m.id}: VS ${fmt(m.v.SV,1)} µL · FE ${fmt(m.v.EF,0)}% · PFDVI ${fmt(m.v.LVEDP,1)} mmHg`,pad.l+10,pad.t+12+i*16);});
+  legend(ctx,w,[{t:'Ratón A',c:C.a},{t:'Ratón B',c:C.b},{t:'Línea base',c:C.ink3,dash:[4,4]}]);
+}
+function drawFS(){
+  const {ctx,w,h}=prep($('#chart'),chartH());ctx.fillStyle=C.paper;ctx.fillRect(0,0,w,h);
+  const ms=all(),pad={l:58,r:20,t:34,b:44},xr=Math.max(90,...ms.map(m=>m.v.EDV*1.2)),yr=Math.max(40,...ms.map(m=>m.v.SV*1.3));
+  const {X,Y}=axes(ctx,w,h,pad,xr,yr,'Volumen de fin de diástole (µL)','Volumen sistólico (µL)');
+  const curve=(Cc,aft)=>{const pts=[];for(let e=M0.V0+1;e<=xr;e+=1)pts.push([e,Math.max(0,Cc*M0.Smax*(1-Math.exp(-(e-M0.V0)/M0.Vk))*aft)]);return pts;};
+  ctx.save();ctx.beginPath();ctx.rect(pad.l,pad.t,w-pad.l-pad.r,h-pad.t-pad.b);ctx.clip();
+  ctx.strokeStyle=C.ink3;ctx.lineWidth=1.5;ctx.setLineDash([5,4]);path(ctx,curve(1,1),X,Y);ctx.stroke();ctx.setLineDash([]);
+  ms.forEach(m=>{const col=m.id==='A'?C.a:C.b;ctx.strokeStyle=col;ctx.lineWidth=2.4;path(ctx,curve(m.v.C,m.v.aft),X,Y);ctx.stroke();
+    ctx.fillStyle=C.paper;ctx.beginPath();ctx.arc(X(m.v.EDV),Y(m.v.SV),6,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(m.v.EDV),Y(m.v.SV),4.5,0,7);ctx.fill();
+    ctx.font=SANS;ctx.textBaseline='middle';ctx.textAlign=m.id==='A'?'right':'left';ctx.fillText(m.id,X(m.v.EDV)+(m.id==='A'?-8:8),Y(m.v.SV)-10);});
+  ctx.restore();
+  ctx.font=MONO;ctx.textAlign='left';
+  ms.forEach((m,i)=>{ctx.fillStyle=m.id==='A'?C.a:C.b;ctx.fillText(`${m.id}: contractilidad ${fmt(m.v.C*100,0)}% · poscarga ${m.v.aft>=1?'favorable':'desfavorable'} (${fmt(m.v.aft,2)}) · VFD ${fmt(m.v.EDV,0)} µL`,pad.l+10,pad.t+12+i*16);});
+  legend(ctx,w,[{t:'Ratón A',c:C.a},{t:'Ratón B',c:C.b},{t:'Corazón sano',c:C.ink3,dash:[5,4]}]);
+}
+
+/* ---------- Bucle principal ---------- */
+let last=performance.now(), uiAcc=0;
+function frame(now){
+  const dtr=Math.min(0.05,(now-last)/1000);last=now;
+  if(sim.running){
+    const dts=dtr*sim.rate; let rem=dts;
+    while(rem>1e-6){const d=Math.min(0.5,rem);sim.t+=d;
+      if(sim.proto){const v=Math.min(40,10+2*Math.floor((sim.t-sim.proto.t0)/120));if(v!==sim.speed)setSpeed(v);}
+      all().forEach(m=>stepMouse(m,d));rem-=d;}
+    if(sim.t-sim.lastSample>=2)sample();
+    if(sim.proto&&all().every(m=>m.exhausted)){sim.proto=null;setSpeed(0);addEvent('A·B','Fin de la prueba','speed');toast('Prueba incremental terminada: ambos ratones llegaron al agotamiento.');}
+    sim.beltOff+=dtr*sim.speed*2.2;
+    all().forEach(m=>{
+      ecgAdvance(m,dtr);
+      m.anim.heart+=dtr*m.v.HR/240;m.anim.blink+=dtr;
+      if(running(m)){m.anim.acc+=dtr*(6+sim.speed*0.45);m.anim.step=Math.floor(m.anim.acc)%4;}
+      else{m.anim.acc+=dtr*1.6;m.anim.step=Math.floor(m.anim.acc)%5===4?1:0;}
+      m.syr.forEach(s=>s.t+=dtr);m.syr=m.syr.filter(s=>s.t<1.3);
+    });
+  }
+  all().forEach(m=>{drawScene(m,dtr);drawECG(m);});
+  disTick(dtr);
+  uiAcc+=dtr;
+  if(uiAcc>0.25){uiAcc=0;updateLanes();updateTable();renderInterp();if(sim.proto)updateProto();if(sim.tab!=='log')drawChart();}
+  requestAnimationFrame(frame);
+}
+
+/* ================== MESA DE DISECCIÓN ================== */
+const DW=160,DH=160,DN=DW*DH;
+const RAMPS={
+  tray:['#aebccd','#bfcbd9','#cdd7e3','#d9e1eb','#e4eaf2','#eef2f7'],
+  myo:['#2a0910','#4a1019','#6e1a24','#922a31','#b4423f','#cf6553','#e48f78','#f4bfa8'],
+  vessel:['#3a1f24','#64383a','#8e5b56','#b47f75','#d3a596','#ead0c3','#f8ece4'],
+  vein:['#160f24','#281c3d','#3c2b58','#533f74','#6c5690','#8a73ab','#ab97c6'],
+  atrium:['#250a17','#421226','#641d37','#862c48','#a6425b','#c26375','#da8f9c'],
+  artery:['#3d0610','#6b0c18','#9b1820','#c62e2c','#e8573f','#fb8a63','#ffb894'],
+  arteryPale:['#4a3236','#6d5155','#937479','#b4989c','#d0b9bb','#e7d8d8'],
+  cvein:['#120c22','#211839','#33265a','#4a3a7c'],
+  suture:['#070a18','#121a3a','#22336a','#3a55a0','#6688d0','#9fb8ef'],
+  dusk:['#1d0d1e','#331731','#4c2446','#65345b','#7f4870','#9a6288','#b682a2'],
+  pale:['#4f3a2e','#7a5e48','#a48464','#c6a785','#dfc6a5','#efdcc2','#f8eedf'],
+  yellow:['#4d3a12','#7a5d1c','#a5832a','#c9a73f','#e0c55e','#efdc8a','#f8eebf'],
+  hyper:['#3d0711','#66101c','#911c27','#b52f33','#d14a43','#e8705c'],
+  scar:['#4c4650','#726b74','#9a9399','#bdb7b9','#d8d3d1','#ebe7e2','#f9f6f1'],
+  cut:['#3b0a10','#5c1218','#821d20','#a52e2b','#c3473a','#d96a52','#ea9278'],
+  ttcW:['#6a5450','#93807a','#b9a8a0','#d6c9bf','#ebe1d7','#f7f0e8'],
+  cutSide:['#1e0509','#2f080e','#430d15','#58121b','#6c1a22'],
+  cutAtr:['#2f0a16','#4a1222','#6a1d30','#8a2c40','#a74357','#c06576'],
+  cavity:['#2b0f15','#3c161d','#4e1e26','#612830','#75333b','#8a414a'],
+  valve:['#4f4236','#7c6a58','#a8927b','#ccb79e','#e6d6c0','#f6eddf'],
+  scope:['#000000','#050508','#0c0c12','#16161e'],
+  slide:['#e4d8e1','#ece2e9','#f3ecf1','#f9f5f8','#fdfbfc'],
+  mRed:['#5c0d22','#821632','#a82444','#c73d5a','#de6278','#ee93a2','#f8c4cc'],
+  disc:['#2e0514','#470b21','#5f1430'],
+  nucleus:['#1a0a30','#2e174d','#45296b','#5f3f8a'],
+  inter:['#dccbd7','#e7dae3','#f1e8ee','#f8f2f6'],
+  coll:['#13235a','#1d3484','#2c4cae','#4870ce','#7397e2','#a9c0f1','#d6e2fb'],
+  smooth:['#7a1d3c','#9b2f52','#b9496b','#d16d88','#e597aa'],
+  rbc:['#8a2a0c','#b8401a','#dd5d2b','#f2864b','#f9ad78'],
+  necro:['#a0627d','#b97a94','#cf98ad','#e2b8c7','#f0d6df'],
+  neut:['#1c0c36','#33205c','#4a3480'],
+  granul:['#8aa2d4','#a3b8e0','#bccdeb','#d4e0f4','#e9f0fa'],
+  cband:['#33061a','#4d0b26'],
+  gMyo:['#b49aa1','#c3abb1','#d1bcc1','#ddcbcf','#e8d9dc','#f2e7e9','#faf3f4'],
+  gAtr:['#a69eb6','#b6aec4','#c5bed2','#d4cede','#e2ddea','#efebf4'],
+  gVes:['#bbb3b3','#c9c2c2','#d6d0d0','#e2dddd','#eeeaea'],
+  gScar:['#7f7b86','#8f8b95','#a09ca5','#b1aeb5','#c3c0c6','#d4d2d7'],
+  condu:['#4f3f00','#7d6600','#ab8d04','#d3b51c','#ecd549','#f9ec8a','#fff8c8'],
+  conduDead:['#4e4e58','#6a6a74','#878791','#a3a3ac'],
+  isth:['#6b3410','#93501a','#b96d28','#d98e3e','#efb262']
+};
+const MATI={},MATC=[];
+Object.keys(RAMPS).forEach((k,i)=>{MATI[k]=i;MATC.push(RAMPS[k].map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]));});
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-0.47);
+function h2(x,y,s){let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul((s|0)+1,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;}
+function vn(x,y,sc,s){x/=sc;y/=sc;const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=h2(xi,yi,s),b=h2(xi+1,yi,s),c=h2(xi,yi+1,s),d=h2(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+const RG={AORTA:1,TP:2,AI:3,AD:4,VD:5,VI:6,ADA:7,LIG:8,INF:9,SEPTO:10,PARED:11,LIMIT:12,PAP:13,CAV:14,MITRAL:15,APEX:16,MIO:17,DISCO:18,INTER:19,VASO:20,CICA:21,SA:22,AV:23,HIS:24,RAMA:25,PURK:26,ISTMO:27,MISC:30};
+
+function newSc(bg){return {M:new Uint8Array(DN).fill(MATI[bg]),R:new Uint8Array(DN),O:new Uint16Array(DN),T:new Float32Array(DN),ob:[{bev:1,flat:1,base:0.6}],img:new Uint8ClampedArray(DN*4),bgShadow:1};}
+function obj(sc,o){sc.ob.push(Object.assign({bev:5,flat:0,base:0.55,gloss:0.5,shadow:1,outline:1},o||{}));return sc.ob.length-1;}
+function fill(sc,o,bb,test,mat,reg,tex){
+  const Z=sc.zoom;if(Z)bb=[(bb[0]-Z.cx)*Z.z+Z.cx,(bb[1]-Z.cy)*Z.z+Z.cy,(bb[2]-Z.cx)*Z.z+Z.cx,(bb[3]-Z.cy)*Z.z+Z.cy];
+  const x0=Math.max(0,Math.floor(bb[0])),y0=Math.max(0,Math.floor(bb[1])),x1=Math.min(DW-1,Math.ceil(bb[2])),y1=Math.min(DH-1,Math.ceil(bb[3]));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let px=x+.5,py=y+.5;if(Z){px=(px-Z.cx)/Z.z+Z.cx;py=(py-Z.cy)/Z.z+Z.cy;}if(!test(px,py))continue;
+    const m=typeof mat==='function'?mat(px,py):mat;if(m==null)continue;const p=y*DW+x;
+    sc.M[p]=MATI[m];sc.O[p]=o;sc.R[p]=typeof reg==='function'?reg(px,py):reg;sc.T[p]=tex?tex(px,py):0;}
+}
+function fillR(sc,test,reg){const Z=sc.zoom;for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){const p=y*DW+x;if(sc.O[p])continue;let px=x+.5,py=y+.5;if(Z){px=(px-Z.cx)/Z.z+Z.cx;py=(py-Z.cy)/Z.z+Z.cy;}
+  if(test(px,py))sc.R[p]=typeof reg==='function'?reg(px,py):reg;}}
+const FULL=[0,0,DW-1,DH-1];
+const inCirc=(cx,cy,r)=>(x,y)=>(x-cx)*(x-cx)+(y-cy)*(y-cy)<=r*r;
+function inEll(cx,cy,rx,ry,rot){const c=Math.cos(rot||0),s=Math.sin(rot||0);return (x,y)=>{const dx=x-cx,dy=y-cy,u=dx*c+dy*s,v=-dx*s+dy*c;return (u/rx)*(u/rx)+(v/ry)*(v/ry)<=1;};}
+function smin(a,b,k){const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*0.25;}
+function inBlob(cs,k,nz){const kk=k&&k>1?k:4;return (x,y)=>{let d=1e9;for(const c of cs)d=smin(d,Math.hypot(x-c[0],y-c[1])-c[2],kk);return d<(nz?(vn(x,y,nz[0],nz[1])-0.5)*nz[2]*6:0);};}
+function eSD(x,y,cx,cy,rx,ry,rot){const c=Math.cos(rot||0),s=Math.sin(rot||0),dx=x-cx,dy=y-cy,u=dx*c+dy*s,v=-dx*s+dy*c;return (Math.sqrt((u/rx)*(u/rx)+(v/ry)*(v/ry))-1)*Math.min(rx,ry);}
+function segD(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,t=clamp(((px-ax)*vx+(py-ay)*vy)/(vx*vx+vy*vy||1),0,1);return Math.hypot(px-ax-vx*t,py-ay-vy*t);}
+function polyD(px,py,pts){let d=1e9;for(let i=0;i<pts.length-1;i++){const s=segD(px,py,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);if(s<d)d=s;}return d;}
+function crSpline(pts,n){if(pts.length<3)return pts;const out=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+  for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;out.push([0,1].map(j=>0.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)));}}
+  out.push(pts[pts.length-1]);return out;}
+const inTube=(pts,r)=>{const s=crSpline(pts,6);return (x,y)=>polyD(x,y,s)<=r;};
+const bbP=(pts,r)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of pts){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1]);}return [a-r-1,b-r-1,c+r+1,d+r+1];};
+const bbC=cs=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of cs){a=Math.min(a,p[0]-p[2]*1.6);b=Math.min(b,p[1]-p[2]*1.6);c=Math.max(c,p[0]+p[2]*1.6);d=Math.max(d,p[1]+p[2]*1.6);}return [a,b,c,d];};
+
+/* ---------- Render: biselado, luz, tramado y contorno selectivo ---------- */
+const LV=(()=>{const v=[-0.5,-0.62,0.6],n=Math.hypot(...v);return v.map(a=>a/n);})();
+const HV=(()=>{const v=[LV[0],LV[1],LV[2]+1],n=Math.hypot(...v);return v.map(a=>a/n);})();
+function renderSc(sc){
+  const {O,M,T}=sc, D=new Float32Array(DN), Hh=new Float32Array(DN), img=sc.img;
+  for(let p=0;p<DN;p++){const o=O[p];if(!o)continue;const x=p%DW,y=(p/DW)|0;
+    const edge=x===0||y===0||x===DW-1||y===DH-1||O[p-1]!==o||O[p+1]!==o||O[p-DW]!==o||O[p+DW]!==o;D[p]=edge?1:1e9;}
+  for(let y=1;y<DH;y++)for(let x=1;x<DW-1;x++){const p=y*DW+x,o=O[p];if(!o||D[p]<=1)continue;let d=D[p];
+    if(O[p-1]===o)d=Math.min(d,D[p-1]+1);if(O[p-DW]===o)d=Math.min(d,D[p-DW]+1);if(O[p-DW-1]===o)d=Math.min(d,D[p-DW-1]+1.414);if(O[p-DW+1]===o)d=Math.min(d,D[p-DW+1]+1.414);D[p]=d;}
+  for(let y=DH-2;y>=0;y--)for(let x=DW-2;x>=1;x--){const p=y*DW+x,o=O[p];if(!o||D[p]<=1)continue;let d=D[p];
+    if(O[p+1]===o)d=Math.min(d,D[p+1]+1);if(O[p+DW]===o)d=Math.min(d,D[p+DW]+1);if(O[p+DW+1]===o)d=Math.min(d,D[p+DW+1]+1.414);if(O[p+DW-1]===o)d=Math.min(d,D[p+DW-1]+1.414);D[p]=d;}
+  for(let p=0;p<DN;p++){const o=O[p];if(!o)continue;const t=Math.min(1,D[p]/sc.ob[o].bev);Hh[p]=Math.sqrt(1-(1-t)*(1-t));}
+  for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){
+    const p=y*DW+x,o=O[p],ob=sc.ob[o],ramp=MATC[M[p]],n=ramp.length;let s,spec=0;
+    if(!o){s=ob.base+T[p];
+      if(sc.bgShadow){const q1=x>=2&&y>=3?O[p-3*DW-2]:0,q2=x>=1&&y>=2?O[p-2*DW-1]:0;if((q1&&sc.ob[q1].shadow)||(q2&&sc.ob[q2].shadow))s-=0.42;}}
+    else if(ob.flat){s=ob.base+T[p];}
+    else{const g=k=>(O[k]===o?Hh[k]:Hh[p]);const b=ob.bev*0.9;
+      const hx=(x>0&&x<DW-1)?(g(p+1)-g(p-1))*0.5:0,hy=(y>0&&y<DH-1)?(g(p+DW)-g(p-DW))*0.5:0;
+      let nx=-hx*b,ny=-hy*b,nz=1;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+      const dif=Math.max(0,nx*LV[0]+ny*LV[1]+nz*LV[2]);s=0.14+0.8*dif+T[p]-0.1*(1-Hh[p]);
+      spec=Math.pow(Math.max(0,nx*HV[0]+ny*HV[1]+nz*HV[2]),28)*ob.gloss;}
+    let idx=Math.round(clamp(s,0,1.05)*(n-1)+BAY[(y&3)*4+(x&3)]*0.62);idx=clamp(idx,0,n-1);
+    if(spec>0.42)idx=n-1;
+    if(o&&ob.outline){
+      for(const q of [x>0?p-1:-1,x<DW-1?p+1:-1,y>0?p-DW:-1,y<DH-1?p+DW:-1]){
+        if(q<0)continue;const oq=O[q];if(oq===o)continue;
+        if(oq===0){idx=0;break;} if(oq<o)idx=Math.max(0,idx-2);
+      }
+    }
+    let c=ramp[idx];if(spec>0.78)c=[255,250,246];
+    img[p*4]=c[0];img[p*4+1]=c[1];img[p*4+2]=c[2];img[p*4+3]=255;
+  }
+  // área y centroide de cada región
+  const acc={};for(let p=0;p<DN;p++){const r=sc.R[p];if(!r)continue;const a=acc[r]||(acc[r]={n:0,x:0,y:0});a.n++;a.x+=p%DW;a.y+=(p/DW)|0;}
+  sc.area={};sc.anchor={};
+  const RR=sc.R,DR=new Float32Array(DN);
+  for(let p=0;p<DN;p++){const r=RR[p];if(!r)continue;const x=p%DW,y=(p/DW)|0;DR[p]=(x===0||y===0||x===DW-1||y===DH-1||RR[p-1]!==r||RR[p+1]!==r||RR[p-DW]!==r||RR[p+DW]!==r)?1:1e9;}
+  for(let y=1;y<DH;y++)for(let x=1;x<DW-1;x++){const p=y*DW+x,r=RR[p];if(!r||DR[p]<=1)continue;let d=DR[p];if(RR[p-1]===r)d=Math.min(d,DR[p-1]+1);if(RR[p-DW]===r)d=Math.min(d,DR[p-DW]+1);if(RR[p-DW-1]===r)d=Math.min(d,DR[p-DW-1]+1.414);if(RR[p-DW+1]===r)d=Math.min(d,DR[p-DW+1]+1.414);DR[p]=d;}
+  for(let y=DH-2;y>=0;y--)for(let x=DW-2;x>=1;x--){const p=y*DW+x,r=RR[p];if(!r||DR[p]<=1)continue;let d=DR[p];if(RR[p+1]===r)d=Math.min(d,DR[p+1]+1);if(RR[p+DW]===r)d=Math.min(d,DR[p+DW]+1);if(RR[p+DW+1]===r)d=Math.min(d,DR[p+DW+1]+1.414);if(RR[p+DW-1]===r)d=Math.min(d,DR[p+DW-1]+1.414);DR[p]=d;}
+  for(const r in acc){const a=acc[r];sc.area[r]=a.n;const cx=a.x/a.n,cy=a.y/a.n;let best=-1,bs=-1e9;
+    for(let p=0;p<DN;p++){if(RR[p]!=r)continue;const sc2=DR[p]*4-Math.hypot(p%DW-cx,((p/DW)|0)-cy)*0.15;if(sc2>bs){bs=sc2;best=p;}}
+    sc.anchor[r]=[best%DW+0.5,((best/DW)|0)+0.5];}
+  return sc;
+}
+function trayTex(sc,st){st=st||10;for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){const p=y*DW+x;const g=(x%st===0||y%st===0)?-0.16:0;const g5=(x%(st*5)===0||y%(st*5)===0)?-0.1:0;sc.T[p]=g+g5+(h2(x,y,77)-0.5)*0.06;}}
+
+/* ---------- Parámetros de la pieza ---------- */
+const DPH={aguda:{thin:0,coll:0,rem:0,lab:'30 min'},h24:{thin:0,coll:0,rem:0,lab:'24 h'},d7:{thin:0.45,coll:30,rem:1.2,lab:'7 días'},d28:{thin:0.72,coll:85,rem:3.6,lab:'28 días'}};
+function prm(h){const inf=h==='B',size=DIS.size,ph=DIS.ph,fr=size/0.4;const D=inf?PHASES[ph].dil*fr:0;return {h,inf,size,ph,fr,D,thin:inf?DPH[ph].thin:0};}
+function infMat(ph){return {aguda:'dusk',h24:'pale',d7:'yellow',d28:'scar'}[ph];}
+
+/* ---------- Fase 1: vista externa (y base de la fase 5) ---------- */
+function paintExt(sc,P,ghost){
+  const G=n=>ghost?({myo:'gMyo',vein:'gAtr',atrium:'gAtr',vessel:'gVes',dusk:'gScar',pale:'gScar',yellow:'gScar',hyper:'gScar',scar:'gScar'}[n]||n):n;
+  const k=1+0.14*P.D,la=1+0.45*P.D,bx=78,by=66;
+  const tf=(x,y)=>[bx+(x-bx)*k,by+(y-by)*k];
+  const tex=s=>(x,y)=>(vn(x,y,4,s)-0.5)*0.1;
+  let o=obj(sc,{bev:3.4,gloss:0.5});
+  fill(sc,o,bbP([[90,33],[73,32]],4),inTube([[90,33],[73,32]],3.2),G('vessel'),RG.TP,tex(3));
+  o=obj(sc,{bev:6.5,gloss:0.65});
+  const aor=[[70,62],[67,44],[70,28],[82,18],[98,17],[112,24],[118,38],[120,54]];
+  fill(sc,o,bbP(aor,7),inTube(aor,6.5),G('vessel'),RG.AORTA,tex(1));
+  for(const br of [[[76,22],[72,4]],[[86,18],[86,2]],[[96,17],[100,2]]])fill(sc,o,bbP(br,3),inTube(br,2.6),G('vessel'),RG.AORTA,tex(1));
+  o=obj(sc,{bev:5.5,gloss:0.45});
+  fill(sc,o,bbP([[50,66],[49,38],[50,8]],6),inTube([[50,66],[49,38],[50,8]],5.5),G('vein'),RG.MISC,tex(2));
+  o=obj(sc,{bev:7,gloss:0.5});
+  const ra=[[46,76,12.5],[52,63,8],[57,57,5],[56,84,7]];
+  fill(sc,o,bbC(ra),inBlob(ra,1,[3,5,0.25]),G('vein'),RG.AD,tex(4));
+  o=obj(sc,{bev:5,gloss:0.5});
+  const lc=[[103,66,8.5*la],[109,72,6*la],[98,62,5.5*la],[111,63,4*la]];
+  fill(sc,o,bbC(lc),inBlob(lc,1,[2.5,6,0.45]),G('atrium'),RG.AI,(x,y)=>(vn(x,y,2.5,8)-0.5)*0.22-(P.D>0.3?0.07:0));
+  o=obj(sc,{bev:6,gloss:0.65});
+  const pt=[[82,68],[84,50],[90,36],[97,30]];
+  fill(sc,o,bbP(pt,7),inTube(pt,6.2),G('vessel'),RG.TP,tex(5));
+  fill(sc,o,bbP([[96,31],[111,30]],4),inTube([[96,31],[111,30]],3.5),G('vessel'),RG.TP,tex(5));
+  // ventrículos
+  let vc=[[71,82,15],[88,80,16],[76,95,17],[88,98,16],[98,106,10],[83,110,14],[87,120,11],[89,129,7],[90,136,3.5]];
+  if(P.D>0.35)vc=vc.concat([[97,114,9*Math.min(1.2,P.D)],[90,130,6*Math.min(1.2,P.D)],[103,98,8*Math.min(1.2,P.D)]]);
+  vc=vc.map(c=>{const t=tf(c[0],c[1]);return [t[0],t[1],c[2]*k];});
+  const grv=[[78,68],[79,84],[82,102],[86,120],[90,138]].map(c=>tf(c[0],c[1]));
+  const gx=y=>{if(y<=grv[0][1])return grv[0][0];for(let i=0;i<grv.length-1;i++){const a=grv[i],b=grv[i+1];if(y<=b[1])return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);}return grv[grv.length-1][0];};
+  const yLig=tf(0,90)[1],yApex=tf(0,139)[1];
+  const wI=y=>(3+36*P.size)*clamp((y-yLig)/18,0.4,1)*k;
+  const isInf=(x,y)=>{if(!P.inf)return false;if(y<yLig+2)return false;const d=x-gx(y),nz=(vn(x,y,5,7)-0.5)*7;
+    if(y>yApex-15*k)return d>-11+nz;return d>-2.5+nz*0.4&&d<wI(y)+nz;};
+  const im=infMat(P.ph);
+  const mat=(x,y)=>{if(isInf(x,y)){if(P.ph==='d7'&&(!isInf(x-3,y)||!isInf(x+3,y)||!isInf(x,y-3)||!isInf(x,y+3)))return G('hyper');return G(im);}return G('myo');};
+  const reg=(x,y)=>isInf(x,y)?RG.INF:(x<gx(y)?RG.VD:RG.VI);
+  const vtex=(x,y)=>{if(isInf(x,y)){return P.ph==='d28'?(vn(x,y,4,12)-0.5)*0.16+0.05:(vn(x,y,4,13)-0.5)*0.1;}
+    return 0.03*Math.sin(x*0.6+y*0.35+vn(x,y,9,9)*3)+(vn(x,y,6,10)-0.5)*0.06+(x<gx(y)?0.03:0);};
+  o=obj(sc,{bev:8,gloss:0.6});sc.ventObj=o;
+  fill(sc,o,bbC(vc),inBlob(vc,7,[6,3,0.12]),mat,reg,vtex);
+  const info={tf,gx,yLig,yApex,wI,isInf,k,ventObj:o};
+  if(ghost)return info;
+  // coronarias
+  o=obj(sc,{bev:1.6,gloss:0.8,shadow:0});
+  const ladP=grv.slice();ladP[0]=tf(77,70);
+  const art=(x,y)=>(P.inf&&y>yLig+1)?'arteryPale':'artery';
+  fill(sc,o,bbP(ladP,2),inTube(ladP,1.5),art,RG.ADA);
+  for(const d of [[90,0],[102,2],[114,1]]){const s=tf(0,d[0]);const a=[[gx(s[1]),s[1]],[gx(s[1])+9*k,s[1]+4*k],[gx(s[1])+19*k,s[1]+8*k+d[1]]];
+    fill(sc,o,bbP(a,2),inTube(a,0.9),art,RG.ADA);}
+  for(const d of [96,112]){const s=tf(0,d);const a=[[gx(s[1]),s[1]],[gx(s[1])-8*k,s[1]+5*k]];fill(sc,o,bbP(a,2),inTube(a,0.75),art,RG.ADA);}
+  const rca=[[64,77],[61,88],[63,100],[67,110]].map(c=>tf(c[0],c[1]));
+  fill(sc,o,bbP(rca,2),inTube(rca,1.2),'artery',RG.MISC);
+  if(P.inf){o=obj(sc,{bev:1.5,gloss:0.9,shadow:1});const kx=gx(yLig)+0.4;
+    fill(sc,o,[kx-4,yLig-4,kx+4,yLig+4],inEll(kx,yLig,2.6,1.9,0.3),'suture',RG.LIG);
+    for(const t of [[[kx,yLig],[kx+5,yLig-4],[kx+8,yLig-8]],[[kx,yLig],[kx+6,yLig-1],[kx+10,yLig+1]]])fill(sc,o,bbP(t,2),inTube(t,0.55),'suture',RG.LIG);}
+  return info;
+}
+
+/* ---------- Fase 2: corte transversal con TTC ---------- */
+function paintSA(sc,P){
+  const cx=90,cy=84,Ri=18.5*(1+0.6*P.D),hR=9*(1+0.12*P.D),hS=P.inf?9*(1-P.thin)+(P.ph==='h24'?1.3:0):9;
+  const span=P.inf?Math.min(210,P.size*1.15*360):0,thc=58;
+  const ad=(a,b)=>((a-b+540)%360)-180;
+  const f01=th=>{if(!P.inf)return 0;const d=Math.abs(ad(th,thc)),e=span/2;return d<e-8?1:d>e+8?0:(e+8-d)/16;};
+  const bz=(th,r,ri,wh)=>{if(!P.inf)return false;const d=Math.abs(ad(th,thc)),e=span/2;return d>=e-10&&d<e+20&&(r-ri)<wh*(0.35+0.5*vn(th,r,3,15));};
+  const wh=th=>hR*(1-f01(th))+hS*f01(th);
+  const ri=th=>Ri+(P.inf?f01(th)*2.6*P.D:0)+(vn(th*0.5,0,1.5,3)-0.5)*1.8;
+  const rvIn=th=>th>98||th<-98;
+  const cw=th=>{const a=th>0?th:360+th;return Math.max(0,8*Math.pow(Math.sin(Math.PI*clamp((a-108)/144,0,1)),0.8))*(1+0.1*P.D);};
+  const rvw=th=>{const a=th>0?th:360+th;return 4.2*Math.min(1,Math.min(a-98,262-a)/8);};
+  const geo=(x,y)=>{const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy),th=Math.atan2(-dy,dx)*180/Math.PI;const a=ri(th),w=wh(th),lo=a+w;
+    let rvo=0;if(rvIn(th)){const c=cw(th),ww=rvw(th);if(ww>0)rvo=lo+c+ww;}return {r,th,a,w,lo,rvo};};
+  const pap=[[35,'al'],[-78,'pm']].map(([a,id])=>{const rr=Ri+(P.inf?f01(a)*2.6*P.D:0)-3;return {id,a,x:cx+rr*Math.cos(a*Math.PI/180),y:cy-rr*Math.sin(a*Math.PI/180),r:5.2*(1+0.1*P.D)};});
+  const inPap=(x,y)=>pap.some(pp=>(x-pp.x)**2+(y-pp.y)**2<pp.r*pp.r);
+  const inside=(x,y)=>{if(inPap(x,y))return true;const g=geo(x,y);if(g.r<g.a)return false;if(g.r<g.lo)return true;return !!(g.rvo&&(g.r>=g.lo+cw(g.th)||cw(g.th)<1.2)&&g.r<g.rvo);};
+  let o=obj(sc,{bev:1.5,gloss:0,shadow:1});
+  fill(sc,o,FULL,(x,y)=>inside(x-0.6,y-2),'cutSide',0,(x,y)=>(vn(x,y,3,4)-0.5)*0.15);
+  o=obj(sc,{bev:2.2,gloss:0.55});
+  const im=P.inf?(P.ph==='h24'?'ttcW':infMat(P.ph)):'cut';
+  const ftex=(x,y,r)=>0.06*Math.sin(r*1.6+3*vn(x,y,6,9))+(h2(x|0,y|0,5)-0.5)*0.09;
+  fill(sc,o,FULL,inside,(x,y)=>{
+      for(const pp of pap){if((x-pp.x)**2+(y-pp.y)**2<pp.r*pp.r)return (f01(pp.a)>0.5&&P.ph!=='aguda')?im:'cut';}
+      const g=geo(x,y);
+      if(g.r<g.lo){const f=f01(g.th);
+        if(f>0.5){if(P.ph==='d7'&&f<0.85)return 'hyper';if(P.ph==='aguda')return 'cut';return im;}
+        if(bz(g.th,g.r,g.a,g.w)&&P.ph!=='aguda')return vn(x,y,2,17)>0.5?im:'cut';return 'cut';}
+      return 'cut';},
+    (x,y)=>{if(inPap(x,y))return RG.PAP;const g=geo(x,y);
+      if(g.r<g.lo){const f=f01(g.th);if(f>0.5)return RG.INF;if(P.inf&&(f>0.05||bz(g.th,g.r,g.a,g.w)))return RG.LIMIT;
+        const a=g.th>0?g.th:360+g.th;if(a>132&&a<228)return RG.SEPTO;return RG.PARED;}
+      return RG.VD;},
+    (x,y)=>{const g=geo(x,y);const f=f01(g.th);let t=ftex(x,y,g.r);if(P.inf&&f>0.5&&P.ph==='aguda')t-=0.16+(vn(x,y,4,2)-0.5)*0.1;if(P.inf&&f>0.5&&P.ph==='d28')t+=(vn(x,y,2,6)-0.5)*0.2;return t;});
+  fillR(sc,(x,y)=>{const g=geo(x,y);return g.r<g.a||(g.rvo&&g.r>=g.lo&&g.r<g.lo+cw(g.th)&&cw(g.th)>=1.2);},(x,y)=>{const g=geo(x,y);return g.r<g.a?RG.CAV:RG.VD;});
+}
+
+/* ---------- Fase 3: corte de cuatro cámaras ---------- */
+function paint4C(sc,P){
+  const D=P.D,rot=0.12,lcx=98+2*D,lcy=98+2*D,rx=11*(1+0.55*D),ry=27*(1+0.18*D);
+  const c=Math.cos(rot),s=Math.sin(rot);
+  const lvUV=(x,y)=>{const dx=x-lcx,dy=y-lcy;return [dx*c+dy*s,-dx*s+dy*c];};
+  const apical=(u,v)=>v>ry*(0.42-0.35*P.size);
+  const hLV=(u,v)=>{let h=9*(1+0.1*D);if(P.inf&&apical(u,v)){const t=clamp((v-ry*(0.42-0.35*P.size))/6,0,1);h=h*(1-t)+(9*(1-P.thin)+(P.ph==='h24'?1:0))*t;}return h;};
+  const bulge=(u,v)=>(P.inf&&P.ph==='d28'&&v>ry*0.5)?2.8*D*((v/ry-0.5)/0.5):0;
+  const inLVc=(x,y)=>{const [u,v]=lvUV(x,y);const b=bulge(u,v),tr=(vn(x,y,2.2,31)-0.5)*1.4;return (u/(rx+tr+b*0.5))**2+(v/(ry+b))**2<=1;};
+  const dLVo=(x,y)=>{const [u,v]=lvUV(x,y);const h=hLV(u,v),b=bulge(u,v),A=rx+h+b*0.5,B=ry+h+b;return (Math.sqrt((u/A)**2+(v/B)**2)-1)*Math.min(A,B);};
+  const inLVo=(x,y)=>dLVo(x,y)<=0;
+  const inRVc=inEll(66,96,6.5*(1+0.15*D),20,-0.2),inRVo=inEll(70,96,14*(1+0.1*D),26,-0.16);
+  const la=1+0.42*D;
+  const inLAc=inEll(102+2*D,51,13*la,8.5*(1+0.3*D),0.05),inLAo=inEll(102+2*D,51,16*la,11.5*(1+0.3*D),0.05);
+  const inRAc=inEll(62,51,12.5,9.5,-0.05),inRAo=inEll(62,51,15.5,12.5,-0.05);
+  const annL=91-2*D,annR=108+5*D;
+  const inMO=(x,y)=>x>annL+1&&x<annR-1&&y>56&&y<74;
+  const inTO=(x,y)=>x>56&&x<71&&y>56&&y<74;
+  const cav=(x,y)=>inLVc(x,y)||inRVc(x,y)||inLAc(x,y)||inRAc(x,y)||inMO(x,y)||inTO(x,y);
+  const lax=102+2*D;
+  const dOut=(x,y)=>{let d=dLVo(x,y);d=smin(d,eSD(x,y,70,96,14*(1+0.1*D),26,-0.16),9);d=smin(d,eSD(x,y,lax,51,16*la,11.5*(1+0.3*D),0.05),6);d=smin(d,eSD(x,y,62,51,15.5,12.5,-0.05),6);
+    d=smin(d,eSD(x,y,(54+annR)/2,66,(annR-50)/2,7,0),6);return d;};
+  const tis=(x,y)=>dOut(x,y)<(vn(x,y,4,33)-0.5)*1.2;
+  const any=(x,y)=>tis(x,y)||cav(x,y);
+  sc.cav4=1;
+  let o=obj(sc,{bev:1.5,gloss:0,shadow:1});
+  fill(sc,o,FULL,(x,y)=>any(x-1,y-3),'cutSide',0);
+  o=obj(sc,{bev:2.2,gloss:0.5});
+  const im=P.inf?infMat(P.ph):'cut';
+  const regF=(x,y)=>{
+    if(inLAo(x,y)&&y<62)return RG.AI;if(inRAo(x,y)&&y<62)return RG.AD;
+    if(inLVc(x,y)||inMO(x,y))return RG.VI;if(inRVc(x,y)||inTO(x,y))return RG.VD;
+    if(inLVo(x,y)){const [u,v]=lvUV(x,y);if(P.inf&&apical(u,v))return u<-rx*0.45?RG.SEPTO:RG.APEX;if(!P.inf&&v>ry*0.62)return RG.APEX;if(u<-rx*0.5||inRVo(x,y))return RG.SEPTO;return RG.VI;}
+    if(inRVo(x,y))return RG.VD;if(x<80)return RG.AD;return RG.AI;};
+  const matF=(x,y)=>{if(cav(x,y))return 'cavity';
+    if(inLVo(x,y)&&P.inf){const [u,v]=lvUV(x,y);if(apical(u,v)){if(P.ph==='d7'&&v<ry*(0.48-0.35*P.size))return 'hyper';return P.ph==='aguda'?'cut':im;}}
+    if((inLAo(x,y)||inRAo(x,y))&&y<60)return 'cutAtr';return 'cut';};
+  fill(sc,o,FULL,any,matF,regF,(x,y)=>{if(cav(x,y))return (vn(x,y,3,8)-0.5)*0.2-0.12;
+    let t=0.05*Math.sin((x+y)*0.9+4*vn(x,y,6,9))+(h2(x|0,y|0,5)-0.5)*0.09;
+    if(P.inf&&inLVo(x,y)){const [u,v]=lvUV(x,y);if(apical(u,v)&&P.ph==='aguda')t-=0.16;}return t;});
+  // papilar, cuerdas, válvulas
+  o=obj(sc,{bev:2,gloss:0.5});
+  const pu=rx*0.72,pv=ry*0.18+(P.inf?3*D:0);const ppx=lcx+pu*c-pv*s,ppy=lcy+pu*s+pv*c;
+  const pmat=(P.inf&&P.size>0.3&&P.ph!=='aguda')?(P.ph==='d28'?'scar':P.ph==='d7'?'yellow':'pale'):'cut';
+  fill(sc,o,[ppx-8,ppy-8,ppx+8,ppy+8],inBlob([[ppx,ppy,4.2],[ppx-2.5,ppy-3.5,2.6]]),pmat,RG.PAP,(x,y)=>(h2(x|0,y|0,3)-0.5)*0.1);
+  const gap=P.inf&&D>0.3?2+6*Math.min(1.2,D):0;
+  const tipA=[100-gap/2,72+(P.inf?2*D:0)],tipP=[101+gap/2,72+(P.inf?2*D:0)];
+  o=obj(sc,{bev:1,gloss:0.7,shadow:0});
+  for(const t of [tipA,tipP]){const pts=[[ppx-2.5,ppy-3.5],[(ppx+t[0])/2+1,(ppy+t[1])/2],[t[0],t[1]]];fill(sc,o,bbP(pts,1),inTube(pts,0.45),'valve',RG.PAP);}
+  fill(sc,o,bbP([[ppx-2,ppy-3],[tipP[0]-3,tipP[1]]],1),inTube([[ppx-2,ppy-3],[tipP[0]-4,tipP[1]+1]],0.45),'valve',RG.PAP);
+  o=obj(sc,{bev:1.2,gloss:0.8});
+  fill(sc,o,bbP([[annL,62],tipA],2),inTube([[annL,62],[annL+3,68],tipA],1.15),'valve',RG.MITRAL);
+  fill(sc,o,bbP([[annR,62],tipP],2),inTube([[annR,62],[annR-3,67],tipP],1.15),'valve',RG.MITRAL);
+  fill(sc,o,[52,58,76,76],inTube([[56,62],[59,68],[63,71]],1),'valve',RG.MISC);
+  fill(sc,o,[52,58,76,76],inTube([[71,62],[68,68],[64.5,71]],1),'valve',RG.MISC);
+}
+
+/* ---------- Fase 4: histología con tricrómico de Masson ---------- */
+function paintHisto(sc,P){
+  const cx=80,cy=80,R=75,ph=P.ph,D=P.D;
+  const oIn=obj(sc,{flat:1,base:0.5,outline:0,shadow:0});
+  const oOut=obj(sc,{flat:1,base:0.3,outline:0,shadow:0});
+  const ca=Math.cos(-0.45),sa=Math.sin(-0.45);
+  const zoneOf=(x,y)=>{if(!P.inf)return 0;const z=x*0.8+y*0.35+(vn(x,y,9,4)-0.5)*16;return z<74?0:z<100?1:2;};
+  const vess=P.inf?{x:44,y:66}:{x:112,y:52};
+  const cuff=P.inf?10.2+4.5*Math.min(1.2,D)*(DPH[ph].rem>0?1:0.15):10.2;
+  const caps=[];for(let i=0;i<26;i++){caps.push([12+h2(i,1,41)*136,12+h2(i,2,41)*136]);}
+  const remCol=P.inf?DPH[ph].rem/3.6*Math.min(1.2,P.fr):0;
+  for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){
+    const p=y*DW+x,X=x+0.5,Y=y+0.5,r=Math.hypot(X-cx,Y-cy);
+    if(r>R){sc.M[p]=MATI.scope;sc.O[p]=oOut;sc.R[p]=0;sc.T[p]=-0.3+Math.max(0,0.25-(r-R)*0.06);continue;}
+    sc.O[p]=oIn;let mat='slide',reg=0,t=0;
+    const vig=-Math.pow(r/R,6)*0.28;
+    const z=zoneOf(X,Y);
+    const u=X*ca+Y*sa,v0=-X*sa+Y*ca;
+    const dv=Math.hypot(X-vess.x,Y-vess.y);
+    // vaso
+    if(dv<cuff+1.5*vn(X,Y,2,51)){reg=RG.VASO;
+      if(dv<4.6){mat='slide';t=0.1;for(const b of [[-1.6,-1],[1.5,0.6],[-0.2,2]])if(Math.hypot(X-vess.x-b[0],Y-vess.y-b[1])<1.5){mat='rbc';t=0.55;}}
+      else if(dv<8.6){mat='smooth';t=0.45+0.12*Math.sin(Math.atan2(Y-vess.y,X-vess.x)*14)+(h2(x,y,52)-0.5)*0.15;if(h2(x>>1,y>>1,53)<0.06){mat='nucleus';t=0.4;}}
+      else{mat='coll';t=0.55+0.15*Math.sin(dv*2.2+vn(X,Y,3,54)*5)+(h2(x,y,55)-0.5)*0.12;}
+      sc.M[p]=MATI[mat];sc.R[p]=reg;sc.T[p]=t-0.5+vig;continue;}
+    let cap=false;for(const q of caps){const d=Math.hypot(X-q[0],Y-q[1]);if(d<2.4&&Math.hypot(q[0]-vess.x,q[1]-vess.y)>cuff+3){cap=true;if(d<1.3){mat='rbc';t=0.5;}else{mat='inter';t=0.2;}reg=z===2?RG.CICA:z===1?RG.LIMIT:RG.INTER;break;}}
+    if(cap&&!(z===2&&ph==='d28')){sc.M[p]=MATI[mat];sc.R[p]=reg;sc.T[p]=t-0.5+vig;continue;}
+    // fibras
+    const hyp=P.inf&&z===0?1+0.3*Math.min(1.2,D):1;
+    const pitch=8*hyp,gapW=(z===2&&ph==='h24')?3.2:P.inf&&z===0?1.3+0.9*remCol:1.15;
+    const wav=(P.inf&&z===2&&ph==='aguda')?2.4*Math.sin(u*0.42):1.6*Math.sin(u*0.05+vn(X,Y,30,61)*3);
+    const v=v0+wav,kf=Math.floor(v/pitch),w=v-kf*pitch,fw=pitch-gapW;
+    const dsp=26,dpos=((u+h2(kf,1,3)*dsp)%dsp+dsp)%dsp,step=w>fw/2?1:0;
+    const inFiber=w<fw;
+    let fiberMat='mRed',fiberOk=true,nuc=true,stri=true;
+    if(z===1){fiberOk=vn(X,Y,7,21)>(ph==='aguda'?0.2:0.52);}
+    if(z===2){if(ph==='aguda'){}else if(ph==='h24'){fiberMat='necro';nuc=false;stri=false;}else fiberOk=false;}
+    if(z===1&&ph==='h24'&&vn(X,Y,5,23)<0.45){fiberMat='necro';nuc=false;stri=false;}
+    reg=z===2?RG.CICA:z===1?RG.LIMIT:0;
+    if(inFiber&&fiberOk){
+      mat=fiberMat;t=0.55+(stri&&((u|0)%3===0)?-0.08:0)+(h2(x,y,62)-0.5)*0.08;if(reg===0)reg=RG.MIO;
+      const ndist=((dpos-13)/3.3)**2+((w-fw/2)/1.35)**2;
+      if(nuc&&ndist<1){mat='nucleus';t=0.5+(ndist<0.35?0.2:0);}
+      if(stri&&fiberMat==='mRed'&&Math.abs(dpos-step)<0.75&&!(P.inf&&z===2&&ph==='aguda')){mat='disc';t=0.5;if(reg===RG.MIO)reg=RG.DISCO;}
+      if(P.inf&&z===2&&ph==='aguda'&&((u+kf*4)%9+9)%9<1){mat='cband';t=0.5;}
+      if(P.inf&&z===0&&stri&&Math.abs(dpos-step)<0.75&&h2(kf,(u/dsp)|0,71)<0.4*Math.min(1,D+0.2)){mat='mRed';t=0.42;}
+    }else{
+      // intersticio o reemplazo
+      if(z===0||(z===1&&(ph==='aguda'))){
+        const isColl=P.inf?vn(X,Y,4,11)<0.18+0.5*remCol:vn(X,Y,4,11)<0.1;
+        mat=isColl?'coll':'inter';t=isColl?0.55+(h2(x,y,63)-0.5)*0.15:0.5;if(reg===0)reg=RG.INTER;
+      }else{
+        if(ph==='aguda'){mat='inter';t=0.5;}
+        else if(ph==='h24'){mat='slide';t=0.35+(h2(x,y,64)-0.5)*0.1;
+          if(h2(x>>1,y>>1,65)<(z===1?0.1:0.06)&&((x&1)+(y&1))<2){mat='neut';t=0.4;}}
+        else if(ph==='d7'){mat='granul';t=0.5+0.18*Math.sin(X*0.9-Y*0.5+vn(X,Y,4,66)*6)+(h2(x,y,67)-0.5)*0.12;
+          const cell=h2(x/3|0,y/3|0,68);if(cell<0.13&&(x%3)<2&&(y%3)<2){mat='nucleus';t=cell<0.05?0.75:0.5;}
+          if(vn(X,Y,6,69)>0.74){mat='necro';t=0.5;}}
+        else{mat='coll';t=0.5+0.16*Math.sin(u*0.85+vn(X,Y,10,5)*5)+(h2(x,y,70)-0.5)*0.12;
+          const fu=u*0.25,fv=v0*1.6;if(h2(Math.floor(fu),Math.floor(fv),72)<0.035&&Math.abs((fv%1)-0.5)<0.35){mat='nucleus';t=0.35;}}
+      }
+    }
+    sc.M[p]=MATI[mat];sc.R[p]=reg;sc.T[p]=t-0.5+vig;
+  }
+  sc.bgShadow=0;
+}
+
+/* ---------- Fase 5: sistema de conducción ---------- */
+function paintCond(sc,P){
+  const info=paintExt(sc,P,true);const {tf,isInf,gx,yLig,k}=info;
+  const T=pts=>pts.map(p=>tf(p[0],p[1]));
+  const lines=[];
+  const add=(pts,r,cls,reg)=>lines.push({pts:T(pts),r,cls,reg});
+  add([[53,62],[50,70],[54,78],[60,82]],0.75,'tract',RG.SA);
+  add([[53,62],[57,70],[60,82]],0.75,'tract',RG.SA);
+  add([[61,83],[70,84],[76,86]],1.15,'his',RG.HIS);
+  add([[76,86],[73,98],[73,108],[77,120]],0.8,'bun',RG.RAMA);
+  add([[76,86],[84,89]],0.95,'bun',RG.RAMA);
+  add([[84,89],[92,102],[97,114],[97,126]],0.8,'bun',RG.RAMA);
+  add([[84,89],[96,85],[104,90],[108,102],[106,118]],0.8,'bun',RG.RAMA);
+  // Purkinje
+  const ends=[];
+  for(const L of lines.filter(l=>l.cls==='bun')){const s=crSpline(L.pts,6);for(let i=4;i<s.length;i+=5)ends.push(s[i]);}
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const purk=[];
+  const grow=(x,y,ang,len,depth)=>{const nx=x+Math.cos(ang)*len,ny=y+Math.sin(ang)*len;purk.push([[x,y],[nx,ny]]);
+    if(depth>0){grow(nx,ny,ang+0.5+rnd()*0.4,len*0.75,depth-1);grow(nx,ny,ang-0.5-rnd()*0.4,len*0.75,depth-1);}};
+  for(const e of ends){const base=Math.PI/2+(e[0]<gx(e[1])?0.5:-0.5)+(rnd()-0.5)*1.2;grow(e[0],e[1],base,5+rnd()*3,2);}
+  const vent=p=>{const r=sc.R[p];return r===RG.VD||r===RG.VI||r===RG.INF;};
+  // capa de conducción
+  const C=new Uint8Array(DN);// 0 nada, 2 his/ramas aisladas, 3 purkinje, 4 nodo AV, 6 nodo SA, 7 tracto
+  const oC=obj(sc,{bev:1,gloss:0.6,shadow:0});
+  const paintLine=(pts,r,cls,reg,splined)=>{const s=splined?pts:crSpline(pts,6);const bb=bbP(s,r+1);
+    for(let y=Math.max(0,bb[1]|0);y<=Math.min(DH-1,bb[3]|0);y++)for(let x=Math.max(0,bb[0]|0);x<=Math.min(DW-1,bb[2]|0);x++){
+      if(polyD(x+.5,y+.5,s)>r+0.15)continue;const p=y*DW+x;
+      if(cls===3&&!vent(p))continue;
+      if(!sc.O[p]||sc.R[p]===RG.MISC)continue;
+      const dead=isInf(x+.5,y+.5)&&(cls===3||cls===2);
+      sc.O[p]=oC;sc.M[p]=MATI[dead?'conduDead':'condu'];sc.R[p]=reg;sc.T[p]=dead?0:0.1;C[p]=dead?9:cls;}};
+  for(const pr of purk)paintLine(pr,0.42,3,RG.PURK,true);
+  for(const L of lines)paintLine(L.pts,L.r,L.cls==='his'||L.cls==='bun'?2:7,L.reg);
+  const node=(x,y,r,cls,reg)=>{const c=tf(x,y);fill(sc,oC,[c[0]-r-1,c[1]-r-1,c[0]+r+1,c[1]+r+1],inCirc(c[0],c[1],r),'condu',reg,()=>0.25);
+    for(let yy=Math.max(0,(c[1]-r-1)|0);yy<=Math.min(DH-1,(c[1]+r+1)|0);yy++)for(let xx=Math.max(0,(c[0]-r-1)|0);xx<=Math.min(DW-1,(c[0]+r+1)|0);xx++)if((xx+.5-c[0])**2+(yy+.5-c[1])**2<=r*r)C[yy*DW+xx]=cls;};
+  node(53,62,2.6,6,RG.SA);node(60.5,82.5,2.3,4,RG.AV);
+  // istmo
+  let isth=null;
+  if(P.inf){const ym=yLig+(info.yApex-yLig)*0.42;const xL=gx(ym)-4,xR=gx(ym)+info.wI(ym)+5;
+    isth=[[xL,ym+2],[(xL+xR)/2,ym-1.5],[xR,ym+1]];const s=crSpline(isth,8);
+    for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){const p=y*DW+x;if(sc.R[p]!==RG.INF&&C[p]!==9)continue;if(polyD(x+.5,y+.5,s)<=1.35){sc.R[p]=RG.ISTMO;sc.M[p]=MATI.isth;sc.O[p]=info.ventObj;sc.T[p]=(h2(x,y,4)-0.5)*0.1;C[p]=0;}}
+    info.isthPts=s;}
+  info.C=C;return info;
+}
+
+/* ---------- Activación eléctrica (Dijkstra en la malla de píxeles) ---------- */
+function heapPush(h,d,p){h.push([d,p]);let i=h.length-1;while(i>0){const j=(i-1)>>1;if(h[j][0]<=h[i][0])break;[h[i],h[j]]=[h[j],h[i]];i=j;}}
+function heapPop(h){const top=h[0],last=h.pop();if(h.length){h[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;[h[i],h[m]]=[h[m],h[i]];i=m;}}return top;}
+function buildCond(sc,info,P){
+  const cls=new Uint8Array(DN),vel=new Float32Array(DN);
+  const infR=r=>r===RG.INF;
+  for(let p=0;p<DN;p++){const r=sc.R[p],c=info.C[p];
+    if(c===9){cls[p]=0;continue;}
+    if(c===6){cls[p]=6;vel[p]=0.9;continue;}
+    if(c===7){cls[p]=1;vel[p]=1.6;continue;}
+    if(c===4){cls[p]=5;vel[p]=0.045;continue;}
+    if(c===2){cls[p]=4;vel[p]=3.2;continue;}
+    if(c===3){cls[p]=3;vel[p]=2.6;continue;}
+    if(r===RG.AD||r===RG.AI){cls[p]=1;vel[p]=0.9;continue;}
+    if(r===RG.ISTMO){cls[p]=2;vel[p]=0.16;continue;}
+    if(r===RG.VD||r===RG.VI||r===RG.SA||r===RG.AV||r===RG.HIS||r===RG.RAMA||r===RG.PURK){
+      if(sc.O[p]===info.ventObj||c===0){cls[p]=2;vel[p]=0.5;}}
+  }
+  // zona limítrofe lenta
+  if(P.inf){for(let p=0;p<DN;p++){if(cls[p]!==2||sc.R[p]===RG.ISTMO)continue;const x=p%DW,y=(p/DW)|0;let near=false;
+    for(let dy=-3;dy<=3&&!near;dy++)for(let dx=-3;dx<=3;dx++){const q=(y+dy)*DW+(x+dx);if(x+dx<0||x+dx>=DW||y+dy<0||y+dy>=DH)continue;if(infR(sc.R[q])){near=true;break;}}
+    if(near){vel[p]=0.2;}}}
+  const OK={'1-1':1,'1-5':1,'5-1':1,'1-6':1,'6-1':1,'6-6':1,'5-5':1,'5-4':1,'4-5':1,'4-4':1,'4-3':1,'3-4':1,'3-3':1,'3-2':1,'2-3':1,'2-2':1};
+  const run=(srcs,block)=>{const d=new Float64Array(DN).fill(Infinity),h=[];for(const s of srcs){d[s]=0;heapPush(h,0,s);}
+    while(h.length){const [dd,p]=heapPop(h);if(dd>d[p])continue;const x=p%DW,y=(p/DW)|0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=DW||Y>=DH)continue;const q=Y*DW+X;
+        if(!cls[q]||!OK[cls[p]+'-'+cls[q]]||(block&&block[q]))continue;const v=(vel[p]+vel[q])/2;if(v<=0)continue;
+        const nd=dd+(dx&&dy?1.414:1)/v;if(nd<d[q]){d[q]=nd;heapPush(h,nd,q);}}}
+    return d;};
+  const sa=[];for(let p=0;p<DN;p++)if(cls[p]===6)sa.push(p);
+  const Tsin=run(sa);
+  let tmax=0;for(let p=0;p<DN;p++)if(isFinite(Tsin[p])&&Tsin[p]>tmax)tmax=Tsin[p];
+  const res={cls,Tsin,tmaxS:tmax};
+  // extraestímulo ventricular
+  const pickNear=(x,y)=>{let best=-1,bd=1e9;for(let p=0;p<DN;p++){if(cls[p]!==2||sc.R[p]===RG.ISTMO)continue;const d=(p%DW-x)**2+(((p/DW)|0)-y)**2;if(d<bd){bd=d;best=p;}}return best;};
+  if(P.inf&&info.isthPts){
+    const s=info.isthPts,eL=s[0],eR=s[s.length-1];
+    const isthM=new Uint8Array(DN);for(let p=0;p<DN;p++)if(sc.R[p]===RG.ISTMO)isthM[p]=1;
+    // ventrículo sin istmo (bloqueo unidireccional)
+    const vonly=new Uint8Array(DN);for(let p=0;p<DN;p++)if(cls[p]===1||cls[p]===5||cls[p]===6)vonly[p]=1;
+    const pickAdj=(x,y)=>{let best=-1,bd=1e9;for(let p=0;p<DN;p++){if(cls[p]!==2||isthM[p])continue;const px=p%DW,py=(p/DW)|0;let adj=false;
+      for(let dy=-1;dy<=1&&!adj;dy++)for(let dx=-1;dx<=1;dx++){const X=px+dx,Y=py+dy;if(X>=0&&Y>=0&&X<DW&&Y<DH&&isthM[Y*DW+X]){adj=true;break;}}
+      if(!adj)continue;const d=(px-x)**2+(py-y)**2;if(d<bd){bd=d;best=p;}}return best;};
+    const exitP=pickAdj(eR[0],eR[1]),entP=pickAdj(eL[0],eL[1]);
+    const blk=new Uint8Array(DN);for(let p=0;p<DN;p++)blk[p]=isthM[p]||vonly[p];
+    const Tv=run([exitP],blk);
+    const Tent=Tv[entP];
+    // recorrido dentro del istmo
+    const blk2=new Uint8Array(DN);for(let p=0;p<DN;p++)blk2[p]=!(isthM[p]||p===entP||p===exitP);
+    const Ti=run([entP],blk2);
+    const CLv=Tent+Ti[exitP];
+    for(let p=0;p<DN;p++)if(isthM[p]&&isFinite(Ti[p]))Tv[p]=Tent+Ti[p];
+    res.Tvt=Tv;res.CLv=CLv;res.stim=exitP;res.vt=true;
+  }else{
+    const st=pickNear(info.tf(104,104)[0],info.tf(104,104)[1]);
+    const vonly=new Uint8Array(DN);for(let p=0;p<DN;p++)if(cls[p]!==2&&cls[p]!==3)vonly[p]=1;
+    const Te=run([st],vonly);let m=0;for(let p=0;p<DN;p++)if(isFinite(Te[p])&&Te[p]>m)m=Te[p];
+    res.Tvt=Te;res.CLv=m*2.4;res.stim=st;res.vt=false;res.tmaxE=m;
+  }
+  return res;
+}
+
+/* ---------- Contenido docente ---------- */
+const DPHASES=[
+  {short:'Vista externa',title:'Fase 1 · Extracción y vista externa',desc:'Corazones extraídos y fijados sobre papel milimetrado (cada cuadro mide 1 mm), en vista anterior. Compare el tamaño, la forma del ventrículo izquierdo y el territorio de la arteria descendente anterior.',scale:'cada cuadro = 1 mm'},
+  {short:'Corte transversal',title:'Fase 2 · Corte transversal con TTC',desc:'Corte del eje corto a la altura de los músculos papilares, teñido con cloruro de trifeniltetrazolio (TTC): el miocardio viable se tiñe rojo ladrillo y el necrótico queda pálido. La pared anterior queda arriba y el ventrículo derecho a la izquierda.',scale:'cada cuadro = 1 mm'},
+  {short:'Cuatro cámaras',title:'Fase 3 · Corte de cuatro cámaras',desc:'Corte longitudinal que expone las dos aurículas, los dos ventrículos, las válvulas auriculoventriculares y el ápex.',scale:'cada cuadro = 1 mm'},
+  {short:'Histología',title:'Fase 4 · Histología con tricrómico de Masson',desc:'Tricrómico de Masson a 40×: miocitos en rojo, colágeno en azul y núcleos en morado oscuro. En el corazón B el campo recorre de izquierda a derecha el miocardio remoto, la zona limítrofe y el infarto.',scale:'campo ≈ 300 µm'},
+  {short:'Conducción',title:'Fase 5 · Sistema de conducción y mapa de activación',desc:'Corazón transparentado con el sistema de conducción en amarillo. La animación muestra el frente de activación en cámara lenta: blanco el frente, naranja y rojo el tejido despolarizado. Pruebe un extraestímulo ventricular en ambos corazones.',scale:'esquema en cámara lenta'}
+];
+const phTxt=(o)=>o[DIS.ph];
+const DITEMS=[
+ [
+  {k:'aorta',reg:RG.AORTA,name:'Aorta',hint:'El gran vaso que forma un arco sobre la base.',A:()=>'Aorta ascendente y cayado con sus tres ramas.',B:()=>'Sin cambios: la ligadura no la afecta.'},
+  {k:'tp',reg:RG.TP,name:'Tronco pulmonar',hint:'Vaso anterior que sale del ventrículo derecho.',A:()=>'Nace del VD, por delante y a la izquierda de la aorta.',B:P=>P.D>0.6?'Algo dilatado: la congestión pulmonar eleva la presión pulmonar.':'Sin cambios evidentes.'},
+  {k:'ai',reg:RG.AI,name:'Orejuela izquierda',hint:'Apéndice oscuro y festoneado arriba a la derecha.',A:()=>'Tamaño normal.',B:P=>P.D>0.3?'Dilatada y oscura: refleja una presión de llenado del VI elevada.':'Todavía de tamaño normal.'},
+  {k:'vd',reg:RG.VD,name:'Ventrículo derecho',hint:'Cara anterior a la izquierda del surco interventricular.',A:()=>'Pared delgada, irrigada por la coronaria derecha.',B:()=>'Respetado: no depende de la DA.'},
+  {k:'vi',reg:RG.VI,name:'Ventrículo izquierdo',hint:'Lado derecho de la imagen.',A:()=>'Elíptico, con ápex aguzado.',B:()=>phTxt({aguda:'Tamaño normal; el segmento isquémico deja de contraerse en segundos.',h24:'Leve dilatación aguda.',d7:'Empieza a dilatarse y pierde la forma elíptica.',d28:'Dilatado y globuloso: el remodelado lo vuelve esférico.'})},
+  {k:'ada',reg:RG.ADA,name:'Arteria descendente anterior',hint:'Vaso rojo que recorre el surco entre ambos ventrículos.',A:()=>'Permeable, con ramas diagonales hacia el VI.',B:()=>'Distal a la ligadura queda pálida y sin flujo.'},
+  {k:'lig',reg:RG.LIG,name:'Ligadura',hint:'Busque un nudo azul sobre la arteria.',A:null,B:()=>'Sutura de polipropileno 8-0 en el tercio proximal de la DA, unos 2 mm bajo la orejuela.'},
+  {k:'inf',reg:RG.INF,name:'Zona infartada',hint:'Territorio de la DA por debajo del nudo.',A:null,B:()=>phTxt({aguda:'Cianótica y sin contracción; a los 30 min casi no hay cambios macroscópicos.',h24:'Pálida y edematosa: necrosis de coagulación.',d7:'Centro amarillo y blando rodeado de un borde rojo de granulación: fase de mayor riesgo de rotura.',d28:'Cicatriz blanca, delgada y brillante que abomba el ápex (aneurisma apical).'})}
+ ],
+ [
+  {k:'septo',reg:RG.SEPTO,name:'Tabique interventricular',hint:'Pared compartida entre ambas cavidades.',A:()=>'Espesor ≈0,9 mm.',B:P=>P.size>=0.3?'Su porción anterior queda dentro del infarto.':'Conservado.'},
+  {k:'vd',reg:RG.VD,name:'Ventrículo derecho',hint:'Cavidad en media luna a la izquierda.',A:()=>'Pared libre de ≈0,4 mm.',B:()=>'Sin infarto; se dilata si aparece hipertensión pulmonar.'},
+  {k:'pared',reg:RG.PARED,name:'Miocardio remoto',hint:'Pared inferolateral del VI, lejos del infarto.',A:()=>'Pared libre normal, ≈0,9 mm.',B:()=>'Viable y algo más gruesa: hipertrofia excéntrica compensadora.'},
+  {k:'inf',reg:RG.INF,name:'Infarto',hint:'Zona de color distinto en la pared anterior.',A:null,B:P=>phTxt({aguda:'El TTC aún no lo delimita: las deshidrogenasas siguen activas durante la primera hora.',h24:`No capta TTC (blanco): necrosis transmural del ${Math.round(P.size*100)}% del VI.`,d7:'Amarillento, adelgazado y blando.',d28:'Cicatriz transmural de ≈0,25 mm, adelgazada y expandida.'})},
+  {k:'limit',reg:RG.LIMIT,name:'Zona limítrofe',hint:'Transición entre el infarto y el miocardio sano.',A:null,B:()=>'Miocardio sobreviviente entremezclado con necrosis o fibrosis: sustrato de arritmias.'},
+  {k:'pap',reg:RG.PAP,name:'Músculos papilares',hint:'Dos protrusiones dentro de la cavidad del VI.',A:()=>'Anterolateral y posteromedial, bien perfundidos.',B:()=>'El anterolateral queda dentro del infarto y se desplaza: altera el cierre mitral.'},
+  {k:'cav',reg:RG.CAV,name:'Cavidad del VI',hint:'Espacio central oscuro.',A:()=>'Diámetro interno ≈3,8 mm.',B:P=>`Dilatada: diámetro interno ≈${fmt(3.8*(1+0.6*P.D),1)} mm.`}
+ ],
+ [
+  {k:'ai',reg:RG.AI,name:'Aurícula izquierda',hint:'Cámara superior derecha.',A:()=>'Diámetro ≈1,8 mm.',B:P=>P.D>0.25?`Dilatada (≈${fmt(1.8*(1+0.45*P.D),1)} mm) por la presión de llenado y la insuficiencia mitral.`:'Aún de tamaño normal.'},
+  {k:'ad',reg:RG.AD,name:'Aurícula derecha',hint:'Cámara superior izquierda.',A:()=>'Recibe las venas cavas y aloja el nodo sinusal.',B:()=>'Sin cambios relevantes.'},
+  {k:'mitral',reg:RG.MITRAL,name:'Válvula mitral',hint:'Dos velos claros entre la aurícula y el ventrículo izquierdos.',A:()=>'Los velos se cierran bien (coaptan) en sístole.',B:P=>P.D>0.3?'Anillo dilatado y velos traccionados que no coaptan: insuficiencia mitral funcional.':'Coaptación aún conservada.'},
+  {k:'pap',reg:RG.PAP,name:'Papilar y cuerdas tendinosas',hint:'Músculo en la pared lateral unido a los velos por hilos finos.',A:()=>'Sostienen los velos durante la sístole.',B:P=>P.D>0.3?'Desplazado hacia el ápex y hacia afuera: tracciona los velos (tethering).':'En posición normal.'},
+  {k:'apex',reg:RG.APEX,name:'Ápex del VI',hint:'Extremo inferior del ventrículo izquierdo.',A:()=>'Grueso y contráctil.',B:()=>phTxt({aguda:'Isquémico y acinético, con espesor aún normal.',h24:'Necrótico y edematoso.',d7:'Adelgazado y blando.',d28:'Aneurisma apical: pared de ≈0,25 mm que se abomba en sístole (discinesia).'})},
+  {k:'septo',reg:RG.SEPTO,name:'Tabique interventricular',hint:'Pared vertical entre ambos ventrículos.',A:()=>'Grueso en toda su longitud.',B:()=>'Su tercio apical forma parte del infarto.'},
+  {k:'vi',reg:RG.VI,name:'Ventrículo izquierdo',hint:'Cavidad grande del lado derecho.',A:()=>'Elíptico: índice de esfericidad ≈0,48.',B:P=>`Más esférico: índice ≈${fmt(Math.min(0.95,0.48+0.32*P.D),2)}. Mayor radio, mayor estrés parietal.`}
+ ],
+ [
+  {k:'mio',reg:RG.MIO,name:'Cardiomiocitos',hint:'Fibras rojas con núcleo central.',A:()=>'Área de sección ≈250 µm², núcleo central.',B:P=>P.D>0.2?`Hipertrofiados en el miocardio remoto (≈${fmt(250*(1+0.35*P.D),0)} µm²) y más largos: crecimiento en serie.`:'Aún de tamaño normal.'},
+  {k:'disco',reg:RG.DISCO,name:'Discos intercalares',hint:'Líneas oscuras escalonadas que cruzan las fibras.',A:()=>'Uniones con conexina 43 que acoplan eléctricamente las células extremo con extremo.',B:()=>'Menos conexina 43 y desplazada a las caras laterales: conducción lenta y anisotrópica.'},
+  {k:'inter',reg:RG.INTER,name:'Intersticio y fibrosis intersticial',hint:'Espacio entre las fibras (azul con tricrómico).',A:()=>'Intersticio fino: colágeno ≈2%.',B:P=>DPH[P.ph].rem>0?`Fibrosis reactiva (≈${fmt(2+DPH[P.ph].rem*P.fr,1)}%) por angiotensina II, aldosterona y TGF-β: rigidez y separación de las fibras.`:'Aún sin fibrosis: los fibroblastos tardan días en activarse.'},
+  {k:'vaso',reg:RG.VASO,name:'Arteriola y fibrosis perivascular',hint:'Estructura redonda con glóbulos rojos en su luz.',A:()=>'Adventicia delgada.',B:P=>DPH[P.ph].rem>0?'Manguito grueso de colágeno alrededor del vaso.':'Adventicia aún normal.'},
+  {k:'limit',reg:RG.LIMIT,name:'Zona limítrofe',hint:'Franja intermedia del campo del corazón B.',A:null,B:()=>phTxt({aguda:'Miocitos con isquemia reversible junto a fibras ya dañadas.',h24:'Mezcla de fibras viables y necróticas con neutrófilos.',d7:'Islotes de miocitos rodeados de tejido de granulación.',d28:'Islotes de miocitos sobrevivientes atrapados en colágeno: conducción en zigzag.'})},
+  {k:'cica',reg:RG.CICA,name:()=>phTxt({aguda:'Miocitos isquémicos',h24:'Necrosis de coagulación',d7:'Tejido de granulación',d28:'Cicatriz de reemplazo'}),hint:'Extremo derecho del campo del corazón B.',A:null,B:()=>phTxt({aguda:'Fibras onduladas y bandas de contracción; todavía no hay inflamación.',h24:'Fibras pálidas sin núcleos e infiltrado de neutrófilos.',d7:'Macrófagos, capilares nuevos y colágeno joven (azul pálido).',d28:'Colágeno denso y maduro (≈85%) con pocos fibroblastos: no se contrae ni conduce.'})}
+ ],
+ [
+  {k:'sa',reg:RG.SA,name:'Nodo sinusal',hint:'Unión de la vena cava superior con la aurícula derecha.',A:()=>'Marcapasos dominante: inicia cada latido.',B:()=>'Conservado.'},
+  {k:'av',reg:RG.AV,name:'Nodo auriculoventricular',hint:'En la base, cerca del inicio del surco interventricular.',A:()=>'Retrasa el impulso para dar tiempo al llenado ventricular.',B:()=>'Conservado (lo irriga otra arteria).'},
+  {k:'his',reg:RG.HIS,name:'Haz de His',hint:'Tronco grueso que baja desde el nodo AV.',A:()=>'Única conexión eléctrica entre aurículas y ventrículos.',B:()=>'Conservado.'},
+  {k:'rama',reg:RG.RAMA,name:'Ramas del haz de His',hint:'Cables amarillos que bajan a cada ventrículo.',A:()=>'La derecha va al VD; la izquierda se divide en fascículos anterior y posterior.',B:()=>'El fascículo anterior izquierdo cruza el territorio de la DA y se interrumpe: hemibloqueo anterior izquierdo.'},
+  {k:'purk',reg:RG.PURK,name:'Red de Purkinje',hint:'Ramificaciones finas sobre los ventrículos.',A:()=>'Reparte el impulso por todo el endocardio en milisegundos.',B:()=>'Destruida dentro del infarto (gris): la activación avanza lento de célula a célula.'},
+  {k:'istmo',reg:RG.ISTMO,name:'Istmo de conducción lenta',hint:'Canal naranja que cruza el infarto.',A:null,B:()=>'Canal de fibras sobrevivientes dentro del infarto. Conduce lento y es el blanco de la ablación.'},
+  {k:'cica',reg:RG.INF,name:'Zona no excitable',hint:'Área gris del ventrículo izquierdo.',A:null,B:()=>phTxt({aguda:'Núcleo isquémico inexcitable: el K⁺ extracelular alto despolariza las células e inactiva los canales de Na⁺.',h24:'Necrosis: bloqueo de conducción.',d7:'Tejido en reparación sin miocitos: bloqueo de conducción.',d28:'Cicatriz: el frente de activación debe rodearla.'})}
+ ]
+];
+const iname=it=>typeof it.name==='function'?it.name():it.name;
+const QS=[
+ {q:'Tras la ligadura de la DA el ratón B desarrolla insuficiencia cardiaca. ¿Qué tipo de sobrecarga sufre el miocardio sobreviviente?',
+  o:['Sobrecarga de presión: la cicatriz rígida eleva la poscarga y el miocardio remoto engruesa su pared con sarcómeros en paralelo.','Sobrecarga de volumen: sube el volumen de fin de diástole y el miocardio remoto se estira y se dilata con sarcómeros en serie.','Sobrecarga mixta: la presión aórtica alta y la dilatación auricular cargan por igual al ventrículo y causan hipertrofia concéntrica.','Sobrecarga de presión del ventrículo derecho: la congestión pulmonar es el estímulo principal del remodelado del izquierdo.'],a:1,
+  e:P=>`La sobrecarga de presión (hipertensión, estenosis aórtica) eleva el estrés en sístole y agrega sarcómeros en paralelo: pared gruesa y cavidad normal o pequeña. Tras un infarto ocurre lo contrario. El segmento acinético no expulsa, así que el volumen sistólico se sostiene por Frank–Starling a costa de un VFD mayor. El estrés diastólico sostenido agrega sarcómeros en serie: la cavidad se dilata y se vuelve esférica. La retención de sodio por el sistema renina–angiotensina–aldosterona suma más volumen.${mice.B&&mice.B.infarct?` En el simulador, el VFD del ratón B es ${fmt(mice.B.v.EDV,0)} µL frente a ${fmt(mice.A.base.EDV,0)} µL del control.`:''}`},
+ {q:'En el corte transversal la cicatriz es delgada y la cavidad está dilatada. Según la ley de Laplace (σ = P · r / 2h), ¿qué pasa con el estrés parietal y qué respuesta provoca?',
+  o:['Disminuye: la cicatriz rígida resiste la distensión y descarga al miocardio remoto, que tiende a atrofiarse con el tiempo.','Aumenta: crece el radio y baja el espesor de la pared; el estrés diastólico alarga los miocitos y la dilatación progresa.','No cambia: la mayor presión de llenado se compensa con el mayor radio, de modo que la tensión de la pared se mantiene.','Aumenta: el estrés estimula sarcómeros en paralelo que engruesan la pared y devuelven el radio de la cavidad a lo normal.'],a:1,
+  e:P=>{const r0=1.9,h0=0.9,p0=5,r1=1.9*(1+0.6*P.D),h1=Math.max(0.2,0.9*(1-P.thin)),p1=mice.B&&mice.B.infarct?mice.B.v.LVEDP:Math.max(8,5+12*P.D);const s0=p0*r0/(2*h0),s1=p1*r1/(2*h1);
+   return `Con los valores de esta pieza, el estrés de fin de diástole es ≈${fmt(s1/s0,1)} veces el del control (radio ${fmt(r1,1)} frente a ${fmt(r0,1)} mm, espesor ${fmt(h1,2)} frente a ${fmt(h0,1)} mm y PFDVI ${fmt(p1,0)} frente a ${p0} mmHg). Más radio y menos espesor aumentan la tensión, que estira los miocitos y alarga las células. El ventrículo se dilata y el radio crece aún más: es un círculo vicioso de remodelado. Por eso los IECA o ARA II, los betabloqueadores y los antagonistas de la aldosterona buscan frenarlo.`;}},
+ {q:'En el corte de cuatro cámaras el anillo mitral del corazón B está dilatado y los velos no se cierran. ¿Cómo afecta esto a la insuficiencia cardiaca?',
+  o:['Es una estenosis mitral funcional: el anillo rígido dificulta el llenado del VI y la presión de la aurícula izquierda sube.','Es una insuficiencia mitral funcional: parte del volumen sistólico vuelve a la AI y suma sobrecarga de volumen y congestión.','Reduce la precarga del VI: la sangre que vuelve a la aurícula descarga al ventrículo dilatado y así mejora su gasto cardiaco.','No altera la hemodinamia: como los velos son anatómicamente normales, el reflujo es trivial y no modifica los volúmenes.'],a:1,
+  e:()=>'Los velos son sanos: falla el aparato que los sostiene. El anillo se dilata y el papilar se desplaza hacia el ápex y hacia afuera, tirando de las cuerdas (tethering). La sangre regurgitada vuelve al VI en la diástole siguiente, aumenta el VFD y dilata aún más el ventrículo y el anillo. Así, la insuficiencia mitral alimenta más insuficiencia mitral. La AI recibe ese volumen a alta presión, se dilata y transmite la presión a los capilares pulmonares: aparecen congestión, disnea y, con el tiempo, fibrilación auricular.'},
+ {q:'En la zona limítrofe, haces de miocitos sobrevivientes quedan separados por colágeno y la conexina 43 se desplaza desde los discos intercalares hacia las caras laterales. ¿Qué consecuencia eléctrica tiene?',
+  o:['La conducción se acelera: el colágeno forma vías de baja resistencia que guían la corriente en línea recta entre los islotes.','La conducción se vuelve lenta y en zigzag: el colágeno aísla los haces de miocitos y el acoplamiento por conexina 43 disminuye.','No hay efecto eléctrico: la fibrosis solo altera la rigidez y la contractilidad, y la conexina 43 no participa en la conducción.','Aparece hiperpotasemia local: el K⁺ liberado en la zona fibrosa despolariza las células y acelera la propagación del impulso.'],a:1,
+  e:()=>'El colágeno es un aislante. La corriente debe rodear los tabiques fibrosos y seguir caminos tortuosos, y con menos conexina 43 en los extremos de las células el acoplamiento longitudinal cae. El resultado es una conducción lenta y no uniforme, con zonas de bloqueo. Fuera de la cicatriz, la angiotensina II, la aldosterona y el TGF-β activan fibroblastos y generan fibrosis intersticial y perivascular en el miocardio remoto, que además lo vuelve rígido (disfunción diastólica). Por eso los antagonistas de la aldosterona, como espironolactona y eplerenona, reducen la fibrosis y la mortalidad tras el infarto.'},
+ {q:'Al aplicar un extraestímulo, el corazón B desarrolla una taquicardia ventricular sostenida y el control no. ¿Cuál es el mecanismo?',
+  o:['Automatismo anormal: el nodo sinusal acelera su descarga por las catecolaminas y arrastra al ventrículo a una frecuencia alta.','Reentrada en la cicatriz: el istmo bloquea en un sentido y conduce lento en el otro, así el frente reingresa una y otra vez.','Bloqueo auriculoventricular completo: el infarto destruye el nodo AV y un foco ventricular de escape toma el control del ritmo.','Posdespolarizaciones tardías: la sobrecarga de Ca²⁺ por digitálicos dispara latidos gatillados sin necesidad de una cicatriz.'],a:1,
+  e:P=>`La reentrada necesita tres condiciones: un obstáculo no excitable (la cicatriz), un bloqueo unidireccional y una conducción lenta (el istmo de fibras sobrevivientes). El circuito debe ser más largo que la longitud de onda, que es la velocidad de conducción por el período refractario. Otros mecanismos se suman según la fase: en la isquemia aguda el K⁺ extracelular alto y la acidosis despolarizan las células, inactivan los canales de Na⁺ y enlentecen la conducción. La sobrecarga de Ca²⁺ y las catecolaminas generan actividad gatillada (en el simulador, la adrenalina aumenta las extrasístoles). La hipopotasemia por aldosterona prolonga la repolarización. Además, la conducción falla: el fascículo anterior izquierdo y la red de Purkinje se interrumpen (hemibloqueo, QRS ancho y fragmentado). El tratamiento combina betabloqueadores, ablación del istmo y desfibrilador implantable.`}
+];
+function morph(phase){
+  const P=prm('B');const D=P.D,fr=P.fr,ph=P.ph;
+  const rows={
+   0:[['Peso cardiaco','mg',128,128*(1+0.32*D)*(ph==='h24'?1.05:1),0],['Peso cardiaco / peso corporal','mg/g',128/26,128*(1+0.32*D)*(ph==='h24'?1.05:1)/27,1],['Peso pulmonar húmedo / peso corporal','mg/g',5.4,5.4*(1+0.65*D),1],['Diámetro de la aurícula izquierda','mm',1.8,1.8*(1+0.45*D),1]],
+   1:[['Espesor de la pared anterior','mm',0.9,0.9*(1-P.thin)+(ph==='h24'?0.13:0),2],['Espesor de la pared remota','mm',0.9,0.9*(1+0.12*D),2],['Diámetro interno del VI','mm',3.8,3.8*(1+0.6*D),1],['Tamaño del infarto','% del VI',0,ph==='aguda'?null:P.size*100,0]],
+   2:[['Índice de esfericidad del VI','eje corto / largo',0.48,Math.min(0.95,0.48+0.32*D),2],['Anillo mitral','mm',2.2,2.2*(1+0.3*D),1],['Longitud del VI','mm',5.6,5.6*(1+0.15*D),1],['Orificio de regurgitación mitral','mm',0,D>0.3?0.2+0.5*D:0,1]],
+   3:[['Colágeno en la pared anterior','%',2,DPH[ph].coll||2,0],['Colágeno intersticial remoto','%',2,2+DPH[ph].rem*fr,1],['Área del cardiomiocito remoto','µm²',250,250*(1+0.35*D),0],['Conexina 43 en discos (zona limítrofe)','% del normal',100,100-(ph==='aguda'?20:ph==='h24'?35:45)*Math.min(1.2,fr),0]],
+   4:[['Duración del QRS','ms',10,10*(1+(ph==='aguda'?0.3:0.6)*Math.min(1.2,fr)),0],['Velocidad de conducción local','cm/s',50,15,0],['Ciclo de la taquicardia','ms',null,Math.round(75-10*fr),0],['TV inducible con extraestímulo','',"No","Sí"]]
+  };
+  return rows[phase];
+}
+
+/* ---------- Estado y lógica de la disección ---------- */
+const DIS={phase:0,ph:'d28',size:0.35,synced:false,found:[{},{},{},{},{}],ans:[null,null,null,null,null],unlocked:0,labels:true,sc:{},cond:{},mode:'sinus',t:0,last:{}};
+function disSync(){
+  const b=mice.B;const was=DIS.ph+DIS.size;
+  if(b&&b.infarct){DIS.ph=b.infarct.phase;DIS.size=b.infarct.size;DIS.synced=true;}else DIS.synced=false;
+  if(was!==DIS.ph+DIS.size&&DIS.ready)disBuild();
+  disPieceTxt();
+}
+function disPieceTxt(){
+  const el=$('#disPiece');if(!el)return;
+  el.innerHTML=`Infarto del ${Math.round(DIS.size*100)}% del VI · <b>${DPH[DIS.ph].lab}</b> tras la ligadura${DIS.synced?' · tomado del ratón B':' · pieza de referencia'}`;
+  pressSeg($('#disPhaseSeg'),'ph',DIS.ph);
+}
+function disBuild(){
+  for(const h of ['A','B']){
+    const P=prm(h);const ph=DIS.phase;
+    const sc=newSc(ph===3?'slide':'tray');
+    if(ph!==3)trayTex(sc,ph===1?15:ph===2?12:10);
+    if(ph===1)sc.zoom={z:1.5,cx:84,cy:84};if(ph===2)sc.zoom={z:1.22,cx:88,cy:92};
+    if(ph===0)paintExt(sc,P,false);
+    else if(ph===1)paintSA(sc,P);
+    else if(ph===2)paint4C(sc,P);
+    else if(ph===3)paintHisto(sc,P);
+    else{const info=paintCond(sc,P);renderSc(sc);DIS.cond[h]=buildCond(sc,info,P);}
+    if(ph!==4)renderSc(sc);
+    DIS.sc[h]=sc;
+  }
+  if(DIS.phase===4){const a=DIS.cond.A,b=DIS.cond.B;const CLs=Math.max(a.tmaxS,b.tmaxS)+70;DIS.CLs=Math.max(CLs,(b.vt?b.CLv:0)*1.35);DIS.t=0;}
+  disDraw();disPanel();
+}
+function disDraw(){
+  for(const h of ['A','B']){
+    const sc=DIS.sc[h];if(!sc)continue;const cv=$('#dc'+h),ctx=cv.getContext('2d');
+    const out=new Uint8ClampedArray(sc.img);
+    if(DIS.phase===4)paintActivation(out,sc,DIS.cond[h],h);
+    // contornos de lo encontrado
+    const fl=DIS.flash&&performance.now()<DIS.flash.until?DIS.flash:null;
+    for(const it of DITEMS[DIS.phase]){if(!fl||fl.k!==it.k||!it[h])continue;const r=it.reg;
+      for(let p=0;p<DN;p++){if(sc.R[p]!==r)continue;const x=p%DW,y=(p/DW)|0;
+        const edge=x===0||y===0||x===DW-1||y===DH-1||sc.R[p-1]!==r||sc.R[p+1]!==r||sc.R[p-DW]!==r||sc.R[p+DW]!==r;
+        if(edge&&((x+y+((performance.now()/180)|0))&1)){out[p*4]=255;out[p*4+1]=222;out[p*4+2]=89;}}}
+    ctx.putImageData(new ImageData(out,DW,DH),0,0);
+  }
+  disLabels();
+}
+function paintActivation(out,sc,cd,h){
+  const t=DIS.t,CLs=DIS.CLs,mode=DIS.mode;
+  for(let p=0;p<DN;p++){const c=cd.cls[p];if(!c)continue;
+    let T,CL,ph;
+    if(mode==='extra'&&c===4)continue;
+    if(mode==='extra'&&(c===2||c===3)){T=cd.Tvt[p];if(!isFinite(T))continue;
+      if(cd.vt){CL=cd.CLv;ph=((t-T)%CL+CL)%CL;}else{CL=Math.max(cd.CLv,CLs);ph=(t%CL)-T;if(ph<0)continue;}}
+    else{T=cd.Tsin[p];if(!isFinite(T))continue;CL=CLs;ph=((t-T)%CL+CL)%CL;}
+    const apd=CL*0.42;if(ph>apd)continue;
+    let col,a;
+    if(ph<5){col=[255,250,214];a=0.95;}
+    else{const f=(ph-5)/(apd-5);col=f<0.5?[255,Math.round(178-90*f*2),60]:[232,Math.round(88-50*(f-0.5)*2),Math.round(60+40*(f-0.5)*2)];a=0.82*(1-f*0.75);}
+    const i=p*4;out[i]=out[i]*(1-a)+col[0]*a;out[i+1]=out[i+1]*(1-a)+col[1]*a;out[i+2]=out[i+2]*(1-a)+col[2]*a;
+  }
+}
+function disLabels(){
+  for(const h of ['A','B']){
+    const box=$('#dl'+h);if(!box)continue;const sc=DIS.sc[h];let html='';
+    if(DIS.labels&&sc){const fd=DIS.found[DIS.phase],W=box.clientWidth||400,placed=[];
+      for(const it of DITEMS[DIS.phase]){const f=fd[it.k];if(!f||!it[h])continue;
+        const an=(f.h===h&&f.pt)?f.pt:sc.anchor[it.reg];if(!an)continue;
+        const ax=an[0]/DW*W,ay=an[1]/DH*W,nm=iname(it),tw=nm.length*6.7+14;let best=null;
+        for(const dy of [0,22,-22,44,-44,66]){for(const side of (ax>W*0.58?['l','r']:['r','l'])){
+          const x0=side==='r'?ax+9:ax-9-tw,y0=ay-10+dy;if(x0<2||x0+tw>W-2||y0<2||y0+20>W-2)continue;
+          if(placed.every(q=>x0+tw<q[0]||x0>q[2]||y0+20<q[1]||y0>q[3])){best={side,dy,r:[x0,y0,x0+tw,y0+20]};break;}}if(best)break;}
+        if(!best)best={side:ax>W*0.58?'l':'r',dy:0,r:[0,0,0,0]};placed.push(best.r);
+        html+=`<div class="pin ${best.side}${f.rev?' rev':''}" style="left:${an[0]/DW*100}%;top:${an[1]/DH*100}%"><i></i><span style="top:${-10+best.dy}px">${nm}</span></div>`;}}
+    box.innerHTML=html;
+  }
+}
+function disHit(h,ev){
+  const cv=$('#dc'+h),r=cv.getBoundingClientRect();
+  const x=Math.floor((ev.clientX-r.left)/r.width*DW),y=Math.floor((ev.clientY-r.top)/r.height*DH);
+  if(x<0||y<0||x>=DW||y>=DH)return;
+  const sc=DIS.sc[h],items=DITEMS[DIS.phase].filter(it=>it[h]);
+  const byReg={};items.forEach(it=>byReg[it.reg]=it);
+  let pick=byReg[sc.R[y*DW+x]]||null,pa=pick?sc.area[pick.reg]:1e9;
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=DW||Y>=DH)continue;const it=byReg[sc.R[Y*DW+X]];if(!it)continue;
+    const a=sc.area[it.reg],lim=(Math.abs(dx)<=1&&Math.abs(dy)<=1)?400:90;if(a<lim&&a<pa){pick=it;pa=a;}}
+  if(!pick){$('#disMsg').textContent='Aquí no hay ninguna de las estructuras de esta fase. Revise las pistas.';return;}
+  const fd=DIS.found[DIS.phase],was=fd[pick.k];
+  fd[pick.k]={h,pt:[x+0.5,y+0.5],rev:was?was.rev:false};
+  const n=Object.keys(fd).length,N=DITEMS[DIS.phase].length;
+  $('#disMsg').textContent=was?`${iname(pick)} ya estaba identificado.`:`Encontrado: ${iname(pick)}. Van ${n} de ${N}.`;
+  DIS.flash={k:pick.k,until:performance.now()+1800};disFlashLoop();disPanel();
+}
+function disFlashLoop(){disDraw();if(DIS.phase!==4&&DIS.flash&&performance.now()<DIS.flash.until+200)requestAnimationFrame(disFlashLoop);}
+function disPanel(){
+  const i=DIS.phase,PH=DPHASES[i],PA=prm('A'),PB=prm('B'),fd=DIS.found[i],items=DITEMS[i];
+  $('#disPhTitle').textContent=PH.title;$('#disPhDesc').textContent=PH.desc;
+  $$('.dscale').forEach(e=>e.textContent=PH.scale);
+  $('#disSteps').innerHTML=DPHASES.map((p,k)=>`<li><button data-k="${k}" ${k>DIS.unlocked?'disabled':''} aria-current="${k===i?'step':'false'}" class="${DIS.ans[k]!=null?'done':''}"><b>${k+1}</b><span>${p.short}</span></button></li>`).join('');
+  const n=Object.keys(fd).length;$('#disCount').textContent=`${n} de ${items.length}`;
+  $('#disList').innerHTML=items.map(it=>{const f=fd[it.k];
+    if(!f)return `<li class="todo"><b>Por encontrar</b><span>Pista: ${it.hint}</span></li>`;
+    const a=it.A?it.A(PA):'No existe en el corazón control.',b=it.B?it.B(PB):'No existe en el corazón infartado.';
+    return `<li class="ok${f.rev?' rev':''}"><b>${iname(it)}</b><span><em>A</em> ${a}</span><span><em>B</em> ${b}</span></li>`;}).join('');
+  const mr=morph(i);
+  $('#disMorph').innerHTML='<thead><tr><th scope="col">Medida</th><th scope="col" class="colA">A</th><th scope="col" class="colB">B</th></tr></thead><tbody>'+
+    mr.map(([l,u,a,b,d])=>{const f=v=>v==null?'—':typeof v==='string'?v:fmt(v,d);const ch=(typeof a==='number'&&typeof b==='number'&&a>0&&Math.abs(b/a-1)>0.08)?' chg':'';
+      return `<tr><th scope="row">${l}${u?`<span class="u">${u}</span>`:''}</th><td class="num">${f(a)}</td><td class="num${ch}">${f(b)}</td></tr>`;}).join('')+'</tbody>';
+  const Q=QS[i],ans=DIS.ans[i];
+  $('#disQn').textContent=`${i+1} de 5`;$('#disQ').textContent=Q.q;
+  $('#disOpts').innerHTML=Q.o.map((o,k)=>{let c='';if(ans!=null){if(k===Q.a)c=' right';else if(k===ans)c=' wrong';}
+    return `<button class="opt${c}" data-k="${k}" ${ans!=null?'disabled':''}><b>${'ABCD'[k]}</b><span>${o}</span></button>`;}).join('');
+  $('#disFb').innerHTML=ans==null?'':`<p class="fb ${ans===Q.a?'ok':'no'}"><b>${ans===Q.a?'Correcto.':'No es correcto. La respuesta es la '+'ABCD'[Q.a]+'.'}</b> ${Q.e(PB)}</p>`;
+  $('#disPrev').disabled=i===0;
+  const last=i===4;$('#disNext').textContent=last?'Ver resultado':'Siguiente fase';$('#disNext').disabled=ans==null;
+  $('#disElec').hidden=i!==4;$$('.decg').forEach(e=>e.hidden=i!==4);
+  if(i===4)pressSeg($('#disModeSeg'),'m',DIS.mode);
+  const score=DIS.ans.filter((a,k)=>a!=null&&a===QS[k].a).length,done=DIS.ans.filter(a=>a!=null).length;
+  $('#disScore').textContent=done?`Puntaje: ${score} de ${done} respondidas`:'';
+  $('#disResult').hidden=!(DIS.showResult);
+  if(DIS.showResult){const tot=DIS.found.reduce((s,f,k)=>s+Object.values(f).filter(v=>!v.rev).length,0),N=DITEMS.reduce((s,l)=>s+l.length,0);
+    $('#disResult').innerHTML=`<b>Disección terminada.</b> Respondió bien ${score} de 5 preguntas y encontró ${tot} de ${N} estructuras sin ayuda. <button class="btn ghost" id="disRestart">Repetir la disección</button>`;
+    $('#disRestart').onclick=()=>{DIS.found=[{},{},{},{},{}];DIS.ans=[null,null,null,null,null];DIS.unlocked=0;DIS.phase=0;DIS.showResult=false;disBuild();};}
+}
+function disECG(h){
+  const cv=$('#de'+h);if(!cv||cv.hidden)return;const cd=DIS.cond[h];if(!cd)return;
+  const dpr=window.devicePixelRatio||1,w=Math.max(120,cv.clientWidth),H=46;
+  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(H*dpr);}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#fff7f8';c.fillRect(0,0,w,H);
+  c.strokeStyle='#f6dbe0';c.lineWidth=1;for(let x=0;x<w;x+=10){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,H);c.stroke();}
+  const P=prm(h),CLs=DIS.CLs,win=CLs*2.2,t0=DIS.t-win;
+  const g=(t,m,s,a)=>a*Math.exp(-0.5*((t-m)/s)**2);
+  const sig=t=>{let v=0;
+    const kS=Math.floor(t/CLs);
+    for(let k=kS-1;k<=kS;k++){const b=k*CLs,qrs=b+(cd.tmaxS*0.62),wd=Math.max(4,cd.tmaxS*0.05)*(1+(P.inf?0.6*P.fr:0));
+      v+=g(t,b+cd.tmaxS*0.18,8,0.12);
+      if(DIS.mode!=='extra'){
+        if(P.inf&&P.ph!=='aguda')v+=g(t,qrs-wd*1.4,wd*0.7,-0.32*P.fr);
+        v+=g(t,qrs,wd,P.inf?0.75:1);
+        if(P.inf&&(P.ph==='d7'||P.ph==='d28'))v+=g(t,qrs+wd*1.2,wd*0.5,0.3);
+        v+=g(t,qrs+wd*2,wd*0.8,-0.22);
+        if(P.inf&&P.ph==='aguda')v+=0.3/(1+Math.exp(-(t-qrs-wd*2)/3))/(1+Math.exp((t-qrs-CLs*0.32)/6));
+        v+=g(t,qrs+CLs*0.3,CLs*0.06,(P.inf&&(P.ph==='h24'||P.ph==='d7'))?-0.18:0.2);
+      }}
+    if(DIS.mode==='extra'){
+      if(cd.vt){const CL=cd.CLv,k=Math.floor(t/CL);for(let j=k-1;j<=k+1;j++){const m=j*CL+CL*0.3;v+=g(t,m,CL*0.11,1.1)+g(t,m+CL*0.38,CL*0.12,-0.55);}}
+      else{const CL=Math.max(cd.CLv,CLs),ph=((t%CL)+CL)%CL,m=cd.tmaxE*0.45;v+=g(ph,m,cd.tmaxE*0.16,1.15)+g(ph,m+cd.tmaxE*0.7,cd.tmaxE*0.2,-0.45);}
+    }
+    return v;};
+  c.strokeStyle='#2a2431';c.lineWidth=1.5;c.beginPath();
+  for(let x=0;x<=w;x++){const t=t0+x/w*win,y=H*0.62-sig(t)*H*0.42;x?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
+}
+function disTick(dtr){
+  if(DIS.phase!==4||!DIS.sc.A)return;
+  DIS.t+=dtr*DIS.CLs/1.9;DIS.blink=(DIS.blink||0)+dtr*2;
+  disDraw();disECG('A');disECG('B');
+}
+function disInit(){
+  DIS.ready=true;disSync();
+  ['A','B'].forEach(h=>$('#dc'+h).addEventListener('click',e=>disHit(h,e)));
+  $('#disSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;DIS.phase=+b.dataset.k;DIS.showResult=false;disBuild();});
+  $('#disOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;DIS.ans[DIS.phase]=+b.dataset.k;DIS.unlocked=Math.max(DIS.unlocked,Math.min(4,DIS.phase+1));disPanel();});
+  $('#disPrev').addEventListener('click',()=>{if(DIS.phase>0){DIS.phase--;DIS.showResult=false;disBuild();}});
+  $('#disNext').addEventListener('click',()=>{if(DIS.phase<4){DIS.phase++;disBuild();$('#disStage').scrollIntoView({block:'nearest'});}else{DIS.showResult=true;disPanel();}});
+  $('#disReveal').addEventListener('click',()=>{const fd=DIS.found[DIS.phase];DITEMS[DIS.phase].forEach(it=>{if(!fd[it.k])fd[it.k]={h:null,pt:null,rev:true};});$('#disMsg').textContent='Rótulos revelados. Las estructuras reveladas no suman al puntaje.';disDraw();disPanel();});
+  $('#disLabels').addEventListener('click',()=>{DIS.labels=!DIS.labels;$('#disLabels').textContent=DIS.labels?'Ocultar rótulos':'Mostrar rótulos';disLabels();});
+  $('#disPhaseSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DIS.ph=b.dataset.ph;DIS.synced=false;disPieceTxt();disBuild();});
+  $('#disModeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DIS.mode=b.dataset.m;DIS.t=0;pressSeg($('#disModeSeg'),'m',DIS.mode);});
+  disBuild();
+}
+
+/* ---------- Inicio ---------- */
+buildUI();wire();readColors();
+mice.A=newMouse('A');mice.B=newMouse('B');
+sim.log.push(logRow(mice.A,'Línea base · sano · reposo'),logRow(mice.B,'Línea base · sano · reposo'));
+sample();renderLog();updateControls();
+all().forEach(ensureECG);
+updateLanes();updateTable();renderInterp();drawChart();
+all().forEach(m=>{drawScene(m,0);drawECG(m);});
+disInit();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>drawChart());
+requestAnimationFrame(t=>{last=t;frame(t);});
+})();
+</script>
+
+</body></html>
