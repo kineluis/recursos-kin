@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Metabolismo de lípidos II · Libro pop-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2b2b36; --muted:#6c6b78; --paper:#FFFDF9; --line:#e4dfd5;
+  --azul:#CFE3F3; --azulD:#4F86B8; --menta:#A9DFBF; --mentaD:#3F9A68;
+  --durazno:#FAD9C1; --lavanda:#DCD0EE; --lavandaD:#8E75C9; --amarillo:#F7EBB5;
+  --coral:#F3B7B0; --coralD:#C4655A;
+  --serif:"Fraunces", Georgia, serif; --barH:54px; --PW:560px; --PH:640px;
+}
+@media (max-height:520px){:root{--barH:42px}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:Arial,Helvetica,sans-serif;overscroll-behavior:none;overflow:hidden}
+button{font-family:inherit;color:inherit}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{height:var(--barH);flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;width:min(100%,620px);margin:0 auto}
+.bar .t{font-family:var(--serif);font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .c{font-size:13px;color:var(--muted);flex:none}
+.nav button{width:48px;height:40px;border-radius:999px;border:1.5px solid #cfc7b8;background:#fff;font-size:17px;cursor:pointer}
+.nav button:disabled{opacity:.35}
+.dots{display:flex;gap:8px}
+.dots button{width:12px;height:12px;padding:0;border-radius:50%;border:1.5px solid #b9b1a2;background:#fff;cursor:pointer}
+.dots button[aria-current="true"]{background:var(--menta);border-color:var(--mentaD);transform:scale(1.2)}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+.scaler{position:absolute;left:50%;top:50%;transform-origin:50% 50%}
+.persp{position:absolute;inset:0;perspective:2600px;perspective-origin:50% 40%}
+.book{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.leaf{position:absolute;width:var(--PW);height:var(--PH);transform-style:preserve-3d;transition:transform .9s cubic-bezier(.45,.05,.25,1)}
+.book.h .leaf{left:var(--PW);top:0;transform-origin:0 50%}
+.book.v .leaf{left:0;top:var(--PH);transform-origin:50% 0}
+.book.h .leaf.turned{transform:rotateY(-180deg)}
+.book.v .leaf.turned{transform:rotateX(180deg)}
+.noanim,.noanim *{transition:none!important}
+.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:var(--paper);border:1px solid var(--line);overflow:hidden;
+  box-shadow:0 12px 26px rgba(70,55,40,.13)}
+.book.h .face.back{transform:rotateY(180deg)}
+.book.v .face.back{transform:rotateX(180deg)}
+.book.h .face.front{border-radius:3px 16px 16px 3px}.book.h .face.back{border-radius:16px 3px 3px 16px}
+.book.v .face.front{border-radius:3px 3px 16px 16px}.book.v .face.back{border-radius:16px 16px 3px 3px}
+.face::after{content:"";position:absolute;pointer-events:none}
+.book.h .face.front::after{left:0;top:0;bottom:0;width:40px;background:linear-gradient(to right,rgba(80,60,40,.14),rgba(80,60,40,0))}
+.book.h .face.back::after{right:0;top:0;bottom:0;width:40px;background:linear-gradient(to left,rgba(80,60,40,.14),rgba(80,60,40,0))}
+.book.v .face.front::after{left:0;right:0;top:0;height:34px;background:linear-gradient(to bottom,rgba(80,60,40,.14),rgba(80,60,40,0))}
+.book.v .face.back::after{left:0;right:0;bottom:0;height:34px;background:linear-gradient(to top,rgba(80,60,40,.14),rgba(80,60,40,0))}
+.pg{position:absolute;inset:0;padding:22px 24px 18px;display:flex;flex-direction:column;gap:10px}
+.kick{align-self:flex-start;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:var(--azul);border-radius:999px;padding:3px 10px;color:#2f4d68}
+.pg h2{font-family:var(--serif);font-size:25px;line-height:1.1;margin:2px 0 0}
+.lead{margin:0;font-size:15px;line-height:1.42;color:#45444f}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;flex:1;min-height:0}
+.pnum{position:absolute;bottom:8px;font-size:11px;color:var(--muted)}
+.face.front .pnum{right:16px}.face.back .pnum{left:16px}
+.cover .pg,.backcover .pg{justify-content:space-between;align-items:center;text-align:center;padding:30px 24px 24px;
+  background:#DCEAF6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48'%3E%3Cpolygon points='14,2 28,2 35,14 28,26 14,26 7,14' fill='none' stroke='%23ffffff' stroke-opacity='.6' stroke-width='1.5'/%3E%3C/svg%3E")}
+.label{background:#fff;border-radius:16px;padding:18px 16px 16px;box-shadow:0 6px 0 #c6dbee;width:100%}
+.label .k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.label h1{font-family:var(--serif);font-size:34px;line-height:1.05;margin:8px 0 6px}
+.label p{margin:0;font-size:15px;font-style:italic;font-family:var(--serif);color:#4a4a58}
+.art{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.art svg{width:100%;height:100%;max-height:320px}
+.hint{display:inline-block;background:var(--amarillo);border:1.5px solid #cdb866;border-radius:999px;padding:9px 18px;font-size:14px;animation:nudge 1.6s ease-in-out infinite;cursor:pointer}
+@keyframes nudge{50%{transform:translateX(6px)}}
+/* ---- MECÁNICA 1: pieza que se levanta (pop) ---- */
+.pop-slot{position:relative;perspective:1000px;perspective-origin:50% 0%;flex:none}
+.pop-slot.grow{flex:1 1 auto;min-height:170px}
+.pop-slot::before{content:"";position:absolute;left:4%;right:4%;bottom:-6px;height:30px;
+  background:radial-gradient(ellipse at 50% 50%,rgba(90,70,50,.3),rgba(90,70,50,0) 70%);opacity:0;transition:opacity .6s}
+.live .pop-slot::before{opacity:1}
+.pop{position:absolute;inset:0;transform-origin:50% 100%;transform:rotateX(84deg);
+  background:#fff;border-radius:12px;border:1px solid #e8e2d6;box-shadow:0 3px 0 #e6dfd2,0 10px 18px rgba(60,40,20,.13);
+  transition:transform .5s ease-in}
+.live .pop{transform:rotateX(0deg);transition:transform .95s cubic-bezier(.25,1.5,.45,1) var(--d,0s)}
+.pop svg{display:block;width:100%;height:100%}
+
+/* ---- MECÁNICA 2: lengüeta (range) ---- */
+.tabrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:bold;color:#4c4b58}
+.tabtrack{flex:1;position:relative}
+input[type=range].tab{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:8px;border:1px solid #d6cdbd;margin:0;
+  background:repeating-linear-gradient(90deg,#f3eee5 0 7px,#e9e2d5 7px 8px);touch-action:none}
+input[type=range].tab::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:34px;border-radius:8px;border:1.5px solid #9d8a42;
+  background:#F7EBB5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='12'%3E%3Cpath d='M2 6h26M2 6l5-4M2 6l5 4M28 6l-5-4M28 6l-5 4' stroke='%236b5b20' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center no-repeat;
+  box-shadow:0 3px 0 #d8c57c,0 5px 8px rgba(0,0,0,.15)}
+input[type=range].tab::-moz-range-thumb{width:52px;height:34px;border-radius:8px;border:1.5px solid #9d8a42;
+  background:#F7EBB5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='12'%3E%3Cpath d='M2 6h26M2 6l5-4M2 6l5 4M28 6l-5-4M28 6l-5 4' stroke='%236b5b20' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center no-repeat}
+.ticks{position:relative;height:16px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+
+/* ---- MECÁNICA 3: botón de acción temporal ---- */
+.chip{min-height:44px;border:1.5px solid #7cc49a;background:var(--menta);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:bold;color:#24543a;cursor:pointer}
+.chip:disabled{opacity:.55}
+
+/* ---- recuadro de idea clave ---- */
+.state{font-size:14px;line-height:1.42;padding:9px 12px;background:rgba(169,223,191,.42);border-left:4px solid #A9DFBF;border-radius:6px;min-height:3.2em}
+.state b{color:#21523a}
+
+/* ---- MECÁNICA 4: solapas ---- */
+.flaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+.flap-wrap{position:relative;height:118px;perspective:800px}
+.under{position:absolute;inset:0;padding:8px 9px;font-size:12.5px;line-height:1.33;background:#F5F9F7;border:1.5px dashed #b9d9c6;border-radius:10px;overflow:hidden}
+.under b{display:block;font-size:13px;margin-bottom:2px}
+.flap{position:absolute;inset:0;border:0;padding:0;background:none;cursor:pointer;transform-origin:50% 0;transform-style:preserve-3d;
+  transform:translateZ(1.5px) rotateX(0deg);transition:transform .75s cubic-bezier(.3,1.35,.5,1)}
+.flap.lifted{transform:translateZ(1.5px) rotateX(96deg)}
+.flap .face{position:absolute;inset:0;border-radius:10px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.flap .front{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 0 rgba(0,0,0,.07)}
+.flap .front strong{font-size:14px}
+.flap .front small{font-size:11px;color:#5c5b66;background:rgba(255,255,255,.8);padding:2px 8px;border-radius:999px}
+.flap .back{transform:rotateX(180deg);background:#fff repeating-linear-gradient(45deg,#f4efe6 0 6px,#fff 6px 12px);border:1px solid #e6dfd2}
+
+/* ---- MECÁNICA 5: rueda (volvelle) ---- */
+.wheelbox{display:flex;flex-direction:column;align-items:center;gap:6px}
+svg.wheel{width:min(100%,250px,34dvh);aspect-ratio:1;display:block;touch-action:none;cursor:grab;user-select:none}
+.wbtns{display:flex;gap:10px}
+.wbtns button{width:48px;height:40px;border-radius:999px;border:1.5px solid #cfc7b8;background:#fff;font-size:15px;cursor:pointer}
+.panel{padding:12px 14px;font-size:13.5px;line-height:1.4;overflow:auto}
+.panel h3{font-family:var(--serif);font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.panel h3 i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.2)}
+.panel dt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.panel dd{margin:1px 0 0}
+
+/* ---- MECÁNICA 6: puntos para tocar (hotspots) ---- */
+.hot{cursor:pointer}
+.hot circle.ring{animation:ping 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.2);opacity:0}}
+.cap{margin:auto 0 0;font-size:12px;color:var(--muted);line-height:1.35}
+.cap b{color:var(--ink)}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.lbl{font-size:11px;fill:#5c5b66}.lblb{font-size:12px;font-weight:bold;fill:#2b2b36}
+.fade{transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+/* ===== estilos comunes de contenido ===== */
+.pg h2{font-size:22px}
+.lead{font-size:14px;line-height:1.36}
+.state{font-size:14px;line-height:1.38}
+.panel{font-size:13px;line-height:1.34;padding:10px 12px}
+.panel h3{font-size:17px}
+.flow{stroke-dasharray:5 4;animation:dash 1.1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+.drip circle{animation:drip 2.4s ease-in-out infinite}
+.drip circle:nth-child(2){animation-delay:.8s}.drip circle:nth-child(3){animation-delay:1.6s}
+@keyframes drip{0%{transform:translateY(-6px);opacity:.3}50%{opacity:1}100%{transform:translateY(8px);opacity:.3}}
+.hot .dot{transition:fill .3s}
+.stepin{animation:stepin .5s ease-out}
+@keyframes stepin{from{opacity:0;transform:translateY(6px)}}
+.cover .label h1{font-size:31px}
+.backcover .label p{font-size:16px;line-height:1.35}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row .cap{margin:0}
+
+/* ---- MECÁNICA 7: arrastrar y soltar (SVG) ---- */
+.drag{cursor:grab;touch-action:none}
+.drag.dragging{cursor:grabbing}
+.drag.off{pointer-events:none;opacity:0}
+.drag circle.ring{animation:ping 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+
+/* ---- MECÁNICA 8: tarjetas que se voltean ---- */
+.flips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.flipc{position:relative;height:150px;border:0;padding:0;background:none;perspective:700px;cursor:pointer;font-family:inherit;text-align:left}
+.flipc .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.3,.5,1)}
+.flipc.on .in{transform:rotateY(180deg)}
+.flipc .fc{position:absolute;inset:0;border-radius:10px;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;border:1px solid rgba(0,0,0,.1);box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.flipc .fc strong{font-size:14px;text-align:center}
+.flipc .fc small{font-size:11px;color:#5c5b66;background:rgba(255,255,255,.8);padding:2px 8px;border-radius:999px}
+.flipc .bk{transform:rotateY(180deg);background:#fff;font-size:12.5px;line-height:1.32;align-items:flex-start;justify-content:flex-start;color:var(--ink)}
+.flipc .bk b{font-size:13px}
+
+/* ---- MECÁNICA 9: manivela con contador ---- */
+.crank{display:flex;align-items:center;gap:10px}
+.crank .chip{display:flex;align-items:center;gap:8px}
+.crank-ic{transition:transform .9s cubic-bezier(.3,1.2,.5,1)}
+.rc rect{fill:#fff;stroke:#d6cdbd;transition:fill .3s,stroke .3s}
+.rc.on rect{fill:#F7EBB5;stroke:#9d8a42}
+
+/* ---- MECÁNICA 10: interruptores ---- */
+.switches{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw{display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 8px;border:1.5px solid #e0d8c8;border-radius:12px;background:#fff;font-size:12.5px;font-weight:bold;cursor:pointer;text-align:left;line-height:1.15}
+.sw .knob{flex:none;width:40px;height:24px;border-radius:12px;background:#e6e0d5;position:relative;transition:background .3s}
+.sw .knob::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s}
+.sw[aria-pressed="true"]{border-color:#9fcfb2}
+.sw[aria-pressed="true"] .knob{background:#7cc49a}
+.sw[aria-pressed="true"] .knob::after{transform:translateX(16px)}
+.sw small{display:block;font-weight:normal;color:var(--muted);font-size:11px}
+
+/* ---- MECÁNICA 11: tirador vertical ---- */
+.pullrow,.dialrow{display:flex;gap:10px;flex:1 1 auto;min-height:0}
+.pullrow .pop-slot,.dialrow .pop-slot{flex:1 1 auto;min-height:0}
+.pulltrack{position:relative;width:56px;flex:none;border-radius:12px;border:1px solid #d6cdbd;touch-action:none;
+  background:repeating-linear-gradient(0deg,#f3eee5 0 7px,#e9e2d5 7px 8px)}
+.pullfill{position:absolute;left:0;right:0;top:0;height:calc(var(--v,0) * 100%);background:rgba(220,208,238,.75);border-radius:12px 12px 6px 6px}
+.pulltab{position:absolute;left:2px;top:0;width:50px;height:60px;border-radius:10px;border:1.5px solid #9d8a42;background:#F7EBB5;
+  box-shadow:0 3px 0 #d8c57c,0 5px 8px rgba(0,0,0,.15);font-size:12px;font-weight:bold;color:#6b5b20;cursor:grab;touch-action:none;line-height:1.3;padding:0}
+
+/* ---- MECÁNICA 12: perilla (termostato) ---- */
+.dialbox{width:112px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+svg.dial{width:108px;height:108px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:block}
+.dialbox .wbtns button{font-size:20px}
+.dialbox .cap{margin:0;text-align:center;font-weight:bold;color:var(--ink)}
+
+/* ---- MECÁNICA 13: clasificador (preguntas) ---- */
+.quiz{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0;padding:10px 12px;border:1px solid #e8e2d6;border-radius:12px;background:#fff;box-shadow:0 3px 0 #e6dfd2}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;gap:8px}
+.qhead span{color:var(--muted);font-size:12px;flex:none}
+.qcard{font-family:var(--serif);font-size:17px;line-height:1.22;min-height:2.7em;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 8px;background:#FBF8F1;border-radius:10px}
+.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qb{min-height:50px;border-radius:12px;border:1.5px solid #cfc7b8;background:#fff;font-size:13px;font-weight:bold;cursor:pointer;line-height:1.2}
+.qb small{font-weight:normal;color:var(--muted)}
+.qb.ok{background:#A9DFBF;border-color:#3F9A68}.qb.no{background:#F3B7B0;border-color:#C4655A}
+.qb:disabled{cursor:default}
+.qfb{font-size:12.5px;line-height:1.35;min-height:2.7em;color:#45444f;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qfb .chip{min-height:40px;padding:6px 12px;font-size:13px;flex:none}
+.qdots{display:flex;gap:6px;justify-content:center}
+.qdots i{width:10px;height:10px;border-radius:50%;border:1.5px solid #b9b1a2}
+.qdots i.ok{background:#A9DFBF;border-color:#3F9A68}.qdots i.no{background:#F3B7B0;border-color:#C4655A}
+
+/* ---- MECÁNICA 14: secuencia animada (reproducir) ---- */
+.seq{display:flex;align-items:center;gap:8px}
+.seq .chip{flex:none}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:1}
+.steps span{padding:5px 4px;border-radius:8px;background:#f3efe7;color:var(--muted);font-size:11px;text-align:center;line-height:1.2;transition:background .4s}
+.steps span.on{background:#F7EBB5;color:var(--ink);font-weight:bold}
+.gbar{transform-box:fill-box;transform-origin:0 50%;transition:transform .9s cubic-bezier(.3,1,.4,1)}
+
+.face svg.wheel{width:min(100%,230px)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar"><span class="t">Metabolismo de lípidos II</span><span class="c" id="count">Portada</span></header>
+  <main class="stage" id="stage"><div class="scaler" id="scaler"><div class="persp"><div class="book" id="book">
+<div class="leaf">
+<section class="face front cover"><div class="pg">
+  <div class="label"><div class="k">Libro</div><h1>Metabolismo de lípidos II</h1><p>Un mismo ladrillo para quemar, exportar o construir</p><div class="docente" style="margin-top:8px;font-size:13px;letter-spacing:.04em;color:#6c6b78">Docente: Luis Flores</div></div>
+  <div class="art">
+    <svg viewBox="0 0 360 170" role="img" aria-label="Acetil-CoA en un cruce con cuatro destinos">
+      <defs><marker id="ahall" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6c6b78"/></marker></defs>
+      <path d="M180 85 L104 40 M180 85 L256 40 M180 85 L104 132 M180 85 L256 132" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
+      <path d="M150 68 L112 46" stroke="#6c6b78" stroke-width="2" marker-end="url(#ahall)"/><path d="M210 68 L248 46" stroke="#6c6b78" stroke-width="2" marker-end="url(#ahall)"/>
+      <path d="M150 102 L112 124" stroke="#6c6b78" stroke-width="2" marker-end="url(#ahall)"/><path d="M210 102 L248 124" stroke="#6c6b78" stroke-width="2" marker-end="url(#ahall)"/>
+      <rect x="6" y="20" width="102" height="34" rx="9" fill="#E6DCCB" stroke="#b8aa8f"/><text x="57" y="34" text-anchor="middle" class="lblb">Quemar</text><text x="57" y="48" text-anchor="middle" class="lbl">Krebs y ATP</text>
+      <rect x="252" y="20" width="102" height="34" rx="9" fill="#F3B7B0" stroke="#C4655A"/><text x="303" y="34" text-anchor="middle" class="lblb">Exportar</text><text x="303" y="48" text-anchor="middle" class="lbl">cuerpos cetónicos</text>
+      <rect x="6" y="116" width="102" height="34" rx="9" fill="#FAD9C1" stroke="#d29a72"/><text x="57" y="130" text-anchor="middle" class="lblb">Muro largo</text><text x="57" y="144" text-anchor="middle" class="lbl">ácidos grasos</text>
+      <rect x="252" y="116" width="102" height="34" rx="9" fill="#DCD0EE" stroke="#8E75C9"/><text x="303" y="130" text-anchor="middle" class="lblb">Pieza rígida</text><text x="303" y="144" text-anchor="middle" class="lbl">colesterol</text>
+      <rect x="152" y="70" width="40" height="30" rx="4" fill="#F7EBB5" stroke="#9d8a42" stroke-width="1.5"/><text x="172" y="90" text-anchor="middle" class="lblb">2C</text>
+      <path d="M192 75 h12 a10 10 0 0 1 0 20 h-12" fill="none" stroke="#6b7fa0" stroke-width="5" stroke-linecap="round"/>
+      <text x="180" y="118" text-anchor="middle" class="lblb">Acetil-CoA</text>
+    </svg>
+  </div>
+  <div><span class="hint" data-next>Toca para abrir →</span></div>
+</div></section>
+<section class="face back"><div class="pg">
+        <span class="kick">Sección 1 · Orígenes</span>
+        <h2>Tres fuentes, un mismo ladrillo</h2>
+        <p class="lead">Un acetilo de dos carbonos sostenido por la coenzima A. Glúcidos, grasas y proteínas terminan en él. Toca los puntos.</p>
+        <div class="pop-slot grow"><div class="pop" style="--d:.05s">
+          <svg id="u1_scene1" viewBox="0 0 360 172" role="img" aria-label="Orígenes del acetil-CoA">
+            <defs><marker id="u1_ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6c6b78"/></marker></defs>
+            <ellipse cx="268" cy="96" rx="88" ry="70" fill="#FBF8F1" stroke="#c9bb9f" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <text x="268" y="44" text-anchor="middle" class="lbl">Mitocondria</text>
+            <g id="u1_g-glu" class="fade">
+              <polygon points="" id="u1_hexGlu" fill="#CFE3F3" stroke="#4F86B8" stroke-width="1.5"/>
+              <text x="36" y="30" class="lblb">Glucosa</text>
+              <path class="flow" d="M30 34 Q70 54 112 56" fill="none" stroke="#4F86B8" stroke-width="2" marker-end="url(#u1_ah1)"/>
+              <text x="58" y="62" class="lbl" font-size="10">glucólisis</text>
+              <rect x="114" y="47" width="56" height="18" rx="9" fill="#EAF2FA" stroke="#4F86B8"/>
+              <text x="142" y="60" text-anchor="middle" class="lbl">Piruvato</text>
+              <path class="flow" d="M170 58 Q210 66 236 84" fill="none" stroke="#4F86B8" stroke-width="2" marker-end="url(#u1_ah1)"/>
+            </g>
+            <g id="u1_g-ag" class="fade">
+              <text x="8" y="88" class="lblb">Ácidos grasos</text>
+              <polyline points="8,104 16,98 24,104 32,98 40,104 48,98 56,104 64,98 72,104" fill="none" stroke="#d29a72" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M24 94 v14 M40 94 v14 M56 94 v14" stroke="#6c6b78" stroke-width="1" stroke-dasharray="2 2"/>
+              <path class="flow" d="M78 102 L232 100" fill="none" stroke="#d29a72" stroke-width="2.2" marker-end="url(#u1_ah1)"/>
+              <text x="96" y="118" class="lbl">β-oxidación: trozos de 2C</text>
+            </g>
+            <g id="u1_g-aa" class="fade">
+              <text x="8" y="140" class="lblb">Aminoácidos</text>
+              <path d="M14 154 H50" stroke="#c48aa8" stroke-width="2"/>
+              <circle cx="14" cy="154" r="6" fill="#F2D7E8" stroke="#c48aa8"/><circle cx="32" cy="154" r="6" fill="#F2D7E8" stroke="#c48aa8"/><circle cx="50" cy="154" r="6" fill="#F2D7E8" stroke="#c48aa8"/>
+              <path class="flow" d="M60 154 Q170 156 236 118" fill="none" stroke="#c48aa8" stroke-width="2" marker-end="url(#u1_ah1)"/>
+              <text x="120" y="166" class="lbl">algunos de ellos</text>
+            </g>
+            <g id="u1_brick1">
+              <rect x="238" y="86" width="34" height="28" rx="4" fill="#F7EBB5" stroke="#9d8a42" stroke-width="1.5"/>
+              <text x="255" y="105" text-anchor="middle" class="lblb">2C</text>
+              <path id="u1_coaHandle" d="M272 90 h12 a10 10 0 0 1 0 20 h-12" fill="none" stroke="#6b7fa0" stroke-width="5" stroke-linecap="round" style="transition:stroke-width .4s"/>
+              <text x="300" y="104" class="lblb">CoA</text>
+              <text x="268" y="132" text-anchor="middle" class="lblb">Acetil-CoA</text>
+              <text x="268" y="146" text-anchor="middle" class="lbl">acetilo + asa (vit. B5)</text>
+            </g>
+            <g class="hot" data-k="glu" transform="translate(104 26)"><circle r="22" fill="transparent"/><circle class="ring" r="8" fill="none" stroke="#3F9A68" stroke-width="2"/><circle class="dot" r="8" fill="#fff" stroke="#3F9A68" stroke-width="2"/><text y="4" text-anchor="middle" class="lblb" fill="#3F9A68">+</text></g>
+            <g class="hot" data-k="ag" transform="translate(114 84)"><circle r="22" fill="transparent"/><circle class="ring" r="8" fill="none" stroke="#3F9A68" stroke-width="2"/><circle class="dot" r="8" fill="#fff" stroke="#3F9A68" stroke-width="2"/><text y="4" text-anchor="middle" class="lblb" fill="#3F9A68">+</text></g>
+            <g class="hot" data-k="aa" transform="translate(104 136)"><circle r="22" fill="transparent"/><circle class="ring" r="8" fill="none" stroke="#3F9A68" stroke-width="2"/><circle class="dot" r="8" fill="#fff" stroke="#3F9A68" stroke-width="2"/><text y="4" text-anchor="middle" class="lblb" fill="#3F9A68">+</text></g>
+            <g class="hot" data-k="coa" transform="translate(318 78)"><circle r="22" fill="transparent"/><circle class="ring" r="8" fill="none" stroke="#3F9A68" stroke-width="2"/><circle class="dot" r="8" fill="#fff" stroke="#3F9A68" stroke-width="2"/><text y="4" text-anchor="middle" class="lblb" fill="#3F9A68">+</text></g>
+          </svg>
+        </div></div>
+        <span class="pnum">1</span>
+      </div></section>
+</div>
+<div class="leaf">
+<section class="face front"><div class="pg">
+        <span class="kick">Sección 1 · Destinos</span>
+        <div class="state" id="u1_state1"></div>
+        <div class="split">
+          <div class="wheelbox" data-noswipe><svg class="wheel" id="u1_wheel" viewBox="0 0 262 262" role="img" aria-label="Rueda de destinos del acetil-CoA"></svg>
+            <div class="wbtns"><button data-w="-1" aria-label="Destino anterior">◀</button><button data-w="1" aria-label="Destino siguiente">▶</button></div></div>
+          <div class="pop-slot" style="height:100%"><div class="pop panel" id="u1_panel" style="--d:.2s" aria-live="polite"></div></div>
+        </div>
+        <span class="pnum">2</span>
+      </div></section>
+<section class="face back"><div class="pg">
+        <span class="kick">Sección 1 · Decisión</span>
+        <h2>El estado nutricional elige la ruta</h2>
+        <p class="lead">Insulina: «almacena y construye». Glucagón: «libera reservas». Mueve la lengüeta de la comida al ayuno.</p>
+        <div class="pop-slot grow"><div class="pop" style="--d:.05s">
+          <svg id="u1_scene3" viewBox="0 0 360 170" role="img" aria-label="Hepatocito con mitocondria según el estado nutricional">
+            <defs><marker id="u1_ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6c6b78"/></marker></defs>
+            <text x="4" y="15" class="lblb" font-size="11">Insulina</text>
+            <rect x="56" y="6" width="112" height="11" rx="5.5" fill="#f0ebe2"/><rect id="u1_insB" x="56" y="6" width="112" height="11" rx="5.5" fill="#9EC3E3"/>
+            <text x="184" y="15" class="lblb" font-size="11">Glucagón</text>
+            <rect x="242" y="6" width="112" height="11" rx="5.5" fill="#f0ebe2"/><rect id="u1_gluB" x="242" y="6" width="20" height="11" rx="5.5" fill="#D9C38A"/>
+            <rect x="3" y="26" width="296" height="142" rx="18" fill="#FFF8F0" stroke="#e3c9b0" stroke-width="1.5"/>
+            <text x="14" y="41" class="lbl">Hepatocito · citosol</text>
+            <rect x="304" y="26" width="54" height="142" rx="10" fill="#FDF1F0" stroke="#efc6c1"/>
+            <text x="331" y="41" text-anchor="middle" class="lbl">Sangre</text>
+            <ellipse cx="222" cy="108" rx="70" ry="46" fill="#FFFDF6" stroke="#b9a98a" stroke-width="1.8"/>
+            <path d="M172 112 q8 -14 16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="#e6dcc8" stroke-width="1.5"/>
+            <text x="262" y="60" text-anchor="middle" class="lbl">Mitocondria</text>
+            <!-- después de comer -->
+            <g id="u1_fed" class="fade">
+              <polygon id="u1_hexGlu3" points="" fill="#CFE3F3" stroke="#4F86B8" stroke-width="1.5"/>
+              <text x="20" y="124" text-anchor="middle" class="lbl">Glucosa</text>
+              <path class="flow" d="M31 102 L84 102" stroke="#4F86B8" stroke-width="2" marker-end="url(#u1_ah3)"/>
+              <rect x="86" y="94" width="54" height="16" rx="8" fill="#EAF2FA" stroke="#4F86B8"/>
+              <text x="113" y="106" text-anchor="middle" class="lbl" font-size="10.5">Piruvato</text>
+              <path class="flow" d="M140 102 L196 104" stroke="#4F86B8" stroke-width="2" marker-end="url(#u1_ah3)"/>
+              <path class="flow" d="M204 95 Q190 70 170 64" fill="none" stroke="#9d8a42" stroke-width="2" marker-end="url(#u1_ah3)"/>
+              <rect x="120" y="50" width="48" height="16" rx="8" fill="#fff" stroke="#9d8a42"/>
+              <text x="144" y="62" text-anchor="middle" class="lbl" font-size="10.5">Citrato</text>
+              <path d="M120 56 L102 56 M120 60 L102 76" stroke="#6c6b78" stroke-width="1.6" marker-end="url(#u1_ah3)"/>
+              <rect x="10" y="48" width="90" height="17" rx="5" fill="#FAD9C1" stroke="#d29a72"/>
+              <text x="55" y="61" text-anchor="middle" class="lblb" font-size="11">Ácidos grasos</text>
+              <rect x="10" y="70" width="90" height="17" rx="5" fill="#DCD0EE" stroke="#8E75C9"/>
+              <text x="55" y="83" text-anchor="middle" class="lblb" font-size="11">Colesterol</text>
+            </g>
+            <!-- ayuno -->
+            <g id="u1_fast" class="fade">
+              <text x="8" y="140" class="lbl">Ác. grasos (adiposo)</text>
+              <polyline points="8,154 15,148 22,154 29,148 36,154 43,148 50,154 57,148 64,154" fill="none" stroke="#d29a72" stroke-width="3" stroke-linejoin="round"/>
+              <path class="flow" d="M68 152 Q150 152 200 116" fill="none" stroke="#d29a72" stroke-width="2" marker-end="url(#u1_ah3)"/>
+              <text x="96" y="163" class="lbl" font-size="10.5">β-oxidación</text>
+              <path class="flow" d="M232 110 L316 110" stroke="#C4655A" stroke-width="2.2" marker-end="url(#u1_ah3)"/>
+              <g class="drip"><circle cx="331" cy="96" r="5" fill="#F3B7B0" stroke="#C4655A"/><circle cx="324" cy="122" r="5" fill="#F3B7B0" stroke="#C4655A"/><circle cx="338" cy="140" r="5" fill="#F3B7B0" stroke="#C4655A"/></g>
+              <text x="331" y="62" text-anchor="middle" class="lblb" font-size="10.5">Cuerpos</text>
+              <text x="331" y="75" text-anchor="middle" class="lblb" font-size="10.5">cetónicos</text>
+            </g>
+            <rect x="196" y="98" width="26" height="20" rx="3" fill="#F7EBB5" stroke="#9d8a42" stroke-width="1.4"/>
+            <path d="M222 101 h7 a7 7 0 0 1 0 14 h-7" fill="none" stroke="#6b7fa0" stroke-width="3.2" stroke-linecap="round"/>
+            <text x="216" y="132" text-anchor="middle" class="lblb" font-size="11">Acetil-CoA</text>
+            <text x="292" y="41" text-anchor="end" class="lbl" font-size="9.5">Esquema conceptual, no a escala</text>
+          </svg>
+        </div></div>
+        <div class="tabrow"><div class="tabtrack"><input type="range" class="tab" id="u1_tab3" min="0" max="100" value="0" aria-label="Lengüeta del estado nutricional: de la comida al ayuno"><div class="ticks" data-ticks="Comida|Ayuno corto|Ayuno largo"></div></div></div>
+        <span class="pnum">3</span>
+      </div></section>
+</div>
+<div class="leaf">
+<section class="face front"><div class="pg">
+        <span class="kick">Sección 1 · Lo que cambia</span>
+        <div class="state" id="u1_state3" aria-live="polite"></div>
+        <div class="flaps" style="margin-top:auto">
+          <div class="flap-wrap" style="height:138px"><div class="under"><b>Barrera</b>La membrana interna no deja pasar al acetil-CoA: sale disfrazado de citrato.</div>
+            <button class="flap" aria-expanded="false"><span class="face front" style="background:#FBF8F1">
+              <svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><path d="M28 2 V38" stroke="#b9a98a" stroke-width="4"/><rect x="6" y="13" width="14" height="14" rx="2" fill="#F7EBB5" stroke="#9d8a42"/><path d="M34 14 l10 12 M44 14 l-10 12" stroke="#C4655A" stroke-width="2.5"/></svg>
+              <strong>Membrana</strong><small>Levanta ↑</small></span><span class="face back"></span></button></div>
+          <div class="flap-wrap" style="height:138px"><div class="under"><b>Separar</b>El citosol construye y la mitocondria degrada: así una ruta no deshace la otra.</div>
+            <button class="flap" aria-expanded="false"><span class="face front" style="background:#FFF3E8">
+              <svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><rect x="3" y="4" width="50" height="32" rx="8" fill="#FFF8F0" stroke="#e3c9b0"/><ellipse cx="36" cy="22" rx="13" ry="9" fill="#fff" stroke="#b9a98a"/></svg>
+              <strong>Lugares</strong><small>Levanta ↑</small></span><span class="face back"></span></button></div>
+          <div class="flap-wrap" style="height:138px"><div class="under"><b>En la sesión</b>En ayunas, el ejercicio largo usa más grasas. Pregunta por la última comida.</div>
+            <button class="flap" aria-expanded="false"><span class="face front" style="background:#EAF2FA">
+              <svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><circle cx="30" cy="7" r="4.5" fill="#4F86B8"/><path d="M29 12 L25 24 L33 31 M25 24 L17 36 M28 15 L38 20 M28 15 L19 19" stroke="#4F86B8" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+              <strong>Kinesiología</strong><small>Levanta ↑</small></span><span class="face back"></span></button></div>
+        </div>
+        <p class="cap" style="margin:0"><b>Idea clave:</b> la misma molécula es combustible para exportar o material para construir.</p>
+        <span class="pnum">4</span>
+      </div></section>
+<section class="face back"><div class="pg">
+        <span class="kick">Sección 2 · El atasco</span>
+        <h2>Sin operarios, la carga se reempaqueta</h2>
+        <p class="lead">En el ayuno el oxaloacetato se va a fabricar glucosa y el acetil-CoA sobrante se vuelve cetonas. Mueve la lengüeta.</p>
+        <div class="pop-slot grow"><div class="pop" style="--d:.05s">
+          <svg id="u2_scene1" viewBox="0 0 360 181" role="img" aria-label="Mitocondria del hepatocito: acetil-CoA, ciclo de Krebs y salida de cuerpos cetónicos">
+            <defs><marker id="u2_ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6c6b78"/></marker></defs>
+            <text x="4" y="15" class="lblb" font-size="11">Insulina</text>
+            <rect x="56" y="6" width="110" height="11" rx="5.5" fill="#f0ebe2"/><rect id="u2_insB" x="56" y="6" width="110" height="11" rx="5.5" fill="#9EC3E3"/>
+            <text x="178" y="15" class="lblb" font-size="11">pH sangre:</text>
+            <text id="u2_phT" x="242" y="15" class="lblb" font-size="11">normal</text>
+            <rect x="3" y="26" width="296" height="142" rx="18" fill="#FFF8F0" stroke="#e3c9b0" stroke-width="1.5"/>
+            <text x="12" y="161" class="lbl">Hepatocito</text>
+            <text x="6" y="178" class="lbl" font-size="9.5">Esquema conceptual, no a escala</text>
+            <rect id="u2_blood" x="304" y="26" width="54" height="142" rx="10" fill="#FDF1F0" stroke="#efc6c1" style="transition:fill .5s"/>
+            <text x="331" y="41" text-anchor="middle" class="lbl">Sangre</text>
+            <!-- ácidos grasos que llegan -->
+            <text x="8" y="44" class="lbl">Ác. grasos</text>
+            <polyline class="fade" data-on="0" points="8,56 14,51 20,56 26,51 32,56 38,51 44,56 50,51" fill="none" stroke="#d29a72" stroke-width="3" stroke-linejoin="round"/>
+            <polyline class="fade" data-on=".25" points="8,68 14,63 20,68 26,63 32,68 38,63 44,68 50,63" fill="none" stroke="#d29a72" stroke-width="3" stroke-linejoin="round"/>
+            <polyline class="fade" data-on=".42" points="8,80 14,75 20,80 26,75 32,80 38,75 44,80 50,75" fill="none" stroke="#d29a72" stroke-width="3" stroke-linejoin="round"/>
+            <path class="flow" d="M56 68 Q92 72 118 88" fill="none" stroke="#d29a72" stroke-width="2" marker-end="url(#u2_ah1)"/>
+            <text x="30" y="102" class="lbl">β-oxidación</text>
+            <!-- mitocondria -->
+            <ellipse cx="190" cy="100" rx="82" ry="56" fill="#FFFDF6" stroke="#b9a98a" stroke-width="1.8"/>
+            <text x="186" y="152" text-anchor="middle" class="lbl" font-size="10.5">Mitocondria</text>
+            <g>
+              <rect class="fade" data-on="0" x="120" y="68" width="15" height="11" rx="2" fill="#F7EBB5" stroke="#9d8a42"/>
+              <rect class="fade" data-on="0" x="138" y="68" width="15" height="11" rx="2" fill="#F7EBB5" stroke="#9d8a42"/>
+              <rect class="fade" data-on=".2" x="120" y="82" width="15" height="11" rx="2" fill="#F7EBB5" stroke="#9d8a42"/>
+              <rect class="fade" data-on=".3" x="138" y="82" width="15" height="11" rx="2" fill="#F7EBB5" stroke="#9d8a42"/>
+              <rect class="fade" data-on=".4" x="120" y="96" width="15" height="11" rx="2" fill="#F7EBB5" stroke="#9d8a42"/>
+              <rect class="fade" data-on=".5" x="138" y="96" width="15" height="11" rx="2" fill="#F7EBB5" stroke="#9d8a42"/>
+              <rect class="fade" data-on=".6" x="129" y="110" width="15" height="11" rx="2" fill="#F7EBB5" stroke="#9d8a42"/>
+              <text x="137" y="134" text-anchor="middle" class="lbl">Acetil-CoA</text>
+            </g>
+            <path class="flow" d="M156 88 L186 94" stroke="#9d8a42" stroke-width="1.8" marker-end="url(#u2_ah1)"/>
+            <circle cx="216" cy="96" r="24" fill="none" stroke="#9aa9c4" stroke-width="3"/>
+            <text x="216" y="100" text-anchor="middle" class="lblb" font-size="11">Krebs</text>
+            <circle class="fade" data-off=".22" cx="216" cy="72" r="5.5" fill="#DCD0EE" stroke="#8E75C9" stroke-width="1.4"/>
+            <circle class="fade" data-off=".38" cx="240" cy="96" r="5.5" fill="#DCD0EE" stroke="#8E75C9" stroke-width="1.4"/>
+            <circle class="fade" data-off=".55" cx="216" cy="120" r="5.5" fill="#DCD0EE" stroke="#8E75C9" stroke-width="1.4"/>
+            <circle cx="192" cy="96" r="5.5" fill="#DCD0EE" stroke="#8E75C9" stroke-width="1.4"/>
+            <text x="208" y="137" text-anchor="middle" class="lbl" font-size="10.5">oxaloacetato</text>
+            <g class="fade" data-on=".2">
+              <path class="flow" d="M236 112 Q252 130 256 148" fill="none" stroke="#8E75C9" stroke-width="2" marker-end="url(#u2_ah1)"/>
+              <text x="262" y="160" class="lbl" font-size="10">glucosa</text>
+            </g>
+            <!-- desborde hacia cetonas -->
+            <g class="fade" data-on=".3">
+              <path class="flow" d="M150 66 Q200 40 250 80" fill="none" stroke="#C4655A" stroke-width="2" marker-end="url(#u2_ah1)"/>
+              <text x="200" y="52" text-anchor="middle" class="lbl" font-size="10.5">HMGCS2</text>
+              <rect x="252" y="86" width="16" height="13" rx="2" fill="#F3B7B0" stroke="#C4655A"/><path d="M252 90 h16" stroke="#C4655A"/>
+              <path class="flow" d="M270 93 L308 93" stroke="#C4655A" stroke-width="2" marker-end="url(#u2_ah1)"/>
+            </g>
+            <g id="u2_bbox"></g>
+          </svg>
+        </div></div>
+        <div class="tabrow"><div class="tabtrack"><input type="range" class="tab" id="u2_tab1" min="0" max="100" value="0" aria-label="Lengüeta: de la comida al déficit de insulina"><div class="ticks" data-ticks="Comida|Ayuno|Ayuno largo|Sin insulina"></div></div></div>
+        <span class="pnum">5</span>
+      </div></section>
+</div>
+<div class="leaf">
+<section class="face front"><div class="pg">
+        <span class="kick">Sección 2 · Por qué ocurre</span>
+        <div class="state" id="u2_state1" aria-live="polite"></div>
+        <div class="flaps" style="margin-top:auto">
+          <div class="flap-wrap" style="height:138px"><div class="under"><b>Oxaloacetato</b>Recibe al acetil-CoA al entrar a Krebs; en el ayuno se usa para fabricar glucosa.</div>
+            <button class="flap" aria-expanded="false"><span class="face front" style="background:#F1ECF8">
+              <svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><circle cx="28" cy="20" r="14" fill="none" stroke="#9aa9c4" stroke-width="3"/><circle cx="28" cy="6" r="5" fill="#DCD0EE" stroke="#8E75C9"/></svg>
+              <strong>Operarios</strong><small>Levanta ↑</small></span><span class="face back"></span></button></div>
+          <div class="flap-wrap" style="height:138px"><div class="under"><b>Insulina</b>Aunque baja, frena la producción. Cetonas en sangre no es cetoacidosis.</div>
+            <button class="flap" aria-expanded="false"><span class="face front" style="background:#EAF2FA">
+              <svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><rect x="6" y="14" width="44" height="12" rx="6" fill="#f0ebe2"/><rect x="6" y="14" width="18" height="12" rx="6" fill="#9EC3E3"/></svg>
+              <strong>Freno</strong><small>Levanta ↑</small></span><span class="face back"></span></button></div>
+          <div class="flap-wrap" style="height:138px"><div class="under"><b>En la sesión</b>Diabetes tipo 1 con glucemia alta y cetonas elevadas: posponer el ejercicio.</div>
+            <button class="flap" aria-expanded="false"><span class="face front" style="background:#FFF3E8">
+              <svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><circle cx="30" cy="7" r="4.5" fill="#d29a72"/><path d="M29 12 L25 24 L33 31 M25 24 L17 36 M28 15 L38 20 M28 15 L19 19" stroke="#d29a72" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+              <strong>Kinesiología</strong><small>Levanta ↑</small></span><span class="face back"></span></button></div>
+        </div>
+        <p class="cap" style="margin:0"><b>Idea clave:</b> lo que define la cetoacidosis no es tener cetonas, sino que su producción se descontrola y baja el pH.</p>
+        <span class="pnum">6</span>
+      </div></section>
+<section class="face back"><div class="pg">
+        <span class="kick">Sección 2 · Los pasos</span>
+        <h2>Tres enzimas arman la caja</h2>
+        <p class="lead">El acetil-CoA entra dos veces y se libera uno: en neto, dos acetil-CoA forman un acetoacetato. Avanza paso a paso.</p>
+        <div class="pop-slot grow"><div class="pop" style="--d:.05s">
+          <svg id="u2_scene3" viewBox="0 0 360 165" role="img" aria-label="Reacciones de la cetogénesis paso a paso">
+            <defs><marker id="u2_ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6c6b78"/></marker></defs>
+            <text x="8" y="14" class="lbl">Matriz mitocondrial del hepatocito</text>
+            <text id="u2_stepN" x="352" y="14" text-anchor="end" class="lblb" font-size="11"></text>
+            <path d="M180 78 V112" stroke="#6c6b78" stroke-width="2" marker-end="url(#u2_ah3)"/>
+            <rect id="u2_pill" x="90" y="84" width="180" height="20" rx="10" fill="#fff" stroke="#6c6b78" stroke-width="1.4"/>
+            <text id="u2_enz" x="180" y="98" text-anchor="middle" class="lblb" font-size="11.5"></text>
+            <g id="u2_rx"></g>
+          </svg>
+        </div></div>
+        <div class="tabrow"><div class="tabtrack"><input type="range" class="tab" id="u2_tab3" min="0" max="100" step="25" value="0" aria-label="Lengüeta: pasos de la cetogénesis"><div class="ticks" data-ticks="Tiolasa|HMGCS2|Liasa|β-HB DH|Acetona"></div></div></div>
+        <span class="pnum">7</span>
+      </div></section>
+</div>
+<div class="leaf">
+<section class="face front"><div class="pg">
+        <span class="kick">Sección 2 · Quién las usa</span>
+        <div class="state" id="u2_state3" aria-live="polite"></div>
+        <div class="split">
+          <div class="wheelbox" data-noswipe><svg class="wheel" id="u2_wheel" viewBox="0 0 262 262" role="img" aria-label="Rueda de tejidos y uso de cuerpos cetónicos"></svg>
+            <div class="wbtns"><button data-w="-1" aria-label="Tejido anterior">◀</button><button data-w="1" aria-label="Tejido siguiente">▶</button></div></div>
+          <div class="pop-slot" style="height:100%"><div class="pop panel" id="u2_panel" style="--d:.2s" aria-live="polite"></div></div>
+        </div>
+        <span class="pnum">8</span>
+      </div></section>
+<section class="face back"><div class="pg">
+  <span class="kick">Sección 3 · La bodega</span>
+  <h2>El acetil-CoA sale disfrazado</h2>
+  <p class="lead">La membrana no lo deja pasar. Arrastra el oxaloacetato hasta el acetil-CoA y lleva el citrato al citosol.</p>
+  <div class="pop-slot grow" data-noswipe><div class="pop" style="--d:.05s">
+    <svg id="u3_dz" viewBox="0 0 360 180" role="img" aria-label="Mitocondria y citosol: piezas para arrastrar">
+      <defs><marker id="u3_ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6c6b78"/></marker></defs>
+      <rect x="3" y="3" width="172" height="174" rx="16" fill="#FFFDF6" stroke="#b9a98a" stroke-width="1.6"/>
+      <text x="12" y="20" class="lbl">Mitocondria (matriz)</text>
+      <rect x="185" y="3" width="172" height="174" rx="16" fill="#FFF8F0" stroke="#e3c9b0" stroke-width="1.4"/>
+      <text x="348" y="20" text-anchor="end" class="lbl">Citosol</text>
+      <rect x="174" y="3" width="12" height="174" fill="#EFE7D6"/>
+      <path d="M174 3V84M174 116V177M186 3V84M186 116V177" stroke="#b9a98a" stroke-width="1.6"/>
+      <rect x="173" y="84" width="14" height="32" rx="4" fill="#fff" stroke="#9d8a42" stroke-dasharray="3 2"/>
+      <text x="168" y="80" text-anchor="end" class="lbl" font-size="9.5">transportador →</text>
+      <text x="40" y="172" class="lbl" font-size="10">Puedes arrastrar o tocar</text>
+      <g id="u3_xmark" style="opacity:0;transition:opacity .3s"><path d="M168 46l16 16M184 46l-16 16" stroke="#C4655A" stroke-width="4" stroke-linecap="round"/><text x="194" y="60" class="lblb" fill="#C4655A">no cruza</text></g>
+      <g id="u3_split" class="fade" style="opacity:0">
+        <rect x="192" y="28" width="160" height="18" rx="9" fill="#fff" stroke="#6c6b78"/>
+        <text x="272" y="41" text-anchor="middle" class="lblb" font-size="10">ATP-citrato liasa (gasta ATP)</text>
+        <rect x="200" y="91" width="26" height="18" rx="4" fill="#F5DDA8" stroke="#b08a3e" opacity=".55"/>
+        <path class="flow" d="M222 90 Q232 72 244 70" fill="none" stroke="#9d8a42" stroke-width="2" marker-end="url(#u3_ah)"/>
+        <path class="flow" d="M222 110 Q232 132 242 138" fill="none" stroke="#8E75C9" stroke-width="2" marker-end="url(#u3_ah)"/>
+        <rect x="248" y="62" width="22" height="15" rx="3" fill="#F7EBB5" stroke="#9d8a42"/><path d="M270 65 h6 a5.5 5.5 0 0 1 0 11 h-6" fill="none" stroke="#6b7fa0" stroke-width="3"/>
+        <text x="248" y="94" class="lblb" font-size="10.5">Acetil-CoA → ACC</text>
+        <circle cx="256" cy="140" r="9" fill="#DCD0EE" stroke="#8E75C9"/><text x="256" y="143.5" text-anchor="middle" class="lbl" font-size="8.5">OAA</text>
+        <text x="270" y="137" class="lbl" font-size="10">→ malato</text>
+        <text x="270" y="150" class="lbl" font-size="10">→ piruvato</text>
+        <rect x="270" y="156" width="54" height="15" rx="7.5" fill="#EAF2FA" stroke="#4F86B8"/><text x="297" y="167" text-anchor="middle" class="lblb" font-size="10">+ NADPH</text>
+      </g>
+      <g id="u3_tkA" class="drag" data-x="62" data-y="62" role="button" aria-label="Acetil-CoA">
+        <circle r="30" fill="transparent"/><circle class="ring" r="24" fill="none" stroke="#9d8a42" stroke-width="1.5"/>
+        <rect x="-18" y="-11" width="28" height="22" rx="3" fill="#F7EBB5" stroke="#9d8a42" stroke-width="1.5"/>
+        <text x="-4" y="4" text-anchor="middle" class="lblb" font-size="10">2C</text>
+        <path d="M10 -7 h7 a7 7 0 0 1 0 14 h-7" fill="none" stroke="#6b7fa0" stroke-width="4" stroke-linecap="round"/>
+        <text y="27" text-anchor="middle" class="lblb" font-size="11">Acetil-CoA</text>
+      </g>
+      <g id="u3_tkO" class="drag" data-x="62" data-y="128" role="button" aria-label="Oxaloacetato">
+        <circle r="30" fill="transparent"/><circle class="ring" r="22" fill="none" stroke="#8E75C9" stroke-width="1.5"/>
+        <circle r="14" fill="#DCD0EE" stroke="#8E75C9" stroke-width="1.5"/><text y="4" text-anchor="middle" class="lblb" font-size="10">4C</text>
+        <text y="29" text-anchor="middle" class="lblb" font-size="11">Oxaloacetato</text>
+      </g>
+      <g id="u3_tkC" class="drag off" data-x="92" data-y="100" role="button" aria-label="Citrato">
+        <circle r="34" fill="transparent"/><circle class="ring" r="30" fill="none" stroke="#c9a35a" stroke-width="1.5"/>
+        <rect x="-30" y="-11" width="60" height="22" rx="4" fill="#F5DDA8" stroke="#b08a3e" stroke-width="1.5"/>
+        <text y="4" text-anchor="middle" class="lblb" font-size="10.5">6C</text>
+        <text y="27" text-anchor="middle" class="lblb" font-size="11">Citrato</text>
+      </g>
+    </svg>
+  </div></div>
+  <div class="row"><span class="cap" id="u3_dzHint">Arrastra o toca las piezas.</span><button class="chip" id="u3_dzReset">↺ Reiniciar</button></div>
+  <span class="pnum">9</span>
+</div></section>
+</div>
+<div class="leaf">
+<section class="face front"><div class="pg">
+  <span class="kick">Sección 3 · Un tren de a dos</span>
+  <div class="state" id="u3_st1" aria-live="polite"></div>
+  <div class="flips" style="margin-top:auto">
+    <button class="flipc" aria-pressed="false"><span class="in">
+      <span class="fc" style="background:#FBF8F1"><svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><rect x="4" y="8" width="48" height="28" rx="4" fill="#FFFDF6" stroke="#b9a98a"/><rect x="18" y="16" width="20" height="13" rx="2" fill="#F5DDA8" stroke="#b08a3e"/></svg><strong>1 · Bodega</strong><small>Voltea ↻</small></span>
+      <span class="fc bk"><b>Sacar los vagones</b>Sale como citrato y la ATP-citrato liasa recupera el acetil-CoA en el citosol.</span></span></button>
+    <button class="flipc" aria-pressed="false"><span class="in">
+      <span class="fc" style="background:#FFF3E8"><svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><rect x="8" y="14" width="22" height="14" rx="2" fill="#F7EBB5" stroke="#9d8a42"/><rect x="30" y="14" width="11" height="14" rx="2" fill="#FAD9C1" stroke="#d29a72"/><path d="M44 21h8" stroke="#6c6b78" stroke-width="2"/></svg><strong>2 · Vagones</strong><small>Voltea ↻</small></span>
+      <span class="fc bk"><b>Prepararlos</b>La ACC, con ATP y biotina, suma un carbono: malonil-CoA (3C). Paso limitante.</span></span></button>
+    <button class="flipc" aria-pressed="false"><span class="in">
+      <span class="fc" style="background:#EEF2F8"><svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><rect x="4" y="10" width="48" height="22" rx="6" fill="#fff" stroke="#9aa9c4"/><path d="M10 21h8M20 21h8M30 21h8" stroke="#d29a72" stroke-width="5"/></svg><strong>3 · Máquina</strong><small>Voltea ↻</small></span>
+      <span class="fc bk"><b>Acoplarlos</b>La ácido graso sintasa engancha 2C por vuelta; tras 7 vueltas libera palmitato (16C).</span></span></button>
+  </div>
+  <p class="cap" style="margin:0"><b>Idea clave:</b> construir grasa es un evento de alta energía (ATP y NADPH): solo ocurre cuando sobran nutrientes, con insulina.</p>
+  <span class="pnum">10</span>
+</div></section>
+<section class="face back"><div class="pg">
+  <span class="kick">Sección 3 · La máquina</span>
+  <h2>La sintasa engancha de a dos</h2>
+  <p class="lead">Cada vuelta suma dos carbonos con cuatro reacciones. Gira la manivela hasta completar el palmitato.</p>
+  <div class="pop-slot grow"><div class="pop" style="--d:.05s">
+    <svg id="u3_fas" viewBox="0 0 360 176" role="img" aria-label="Ácido graso sintasa alargando la cadena">
+      <g font-family="Arial">
+        <rect x="4" y="4" width="66" height="32" rx="7" fill="#FBF8F1" stroke="#e0d8c8"/><text x="37" y="16" text-anchor="middle" class="lbl" font-size="9.5">Vueltas</text><text id="u3_cV" x="37" y="31" text-anchor="middle" class="lblb">0/7</text>
+        <rect x="75" y="4" width="66" height="32" rx="7" fill="#FFF3E8" stroke="#e8cdb6"/><text x="108" y="16" text-anchor="middle" class="lbl" font-size="9.5">Carbonos</text><text id="u3_cC" x="108" y="31" text-anchor="middle" class="lblb">2</text>
+        <rect x="146" y="4" width="66" height="32" rx="7" fill="#EAF2FA" stroke="#c4d8ea"/><text x="179" y="16" text-anchor="middle" class="lbl" font-size="9.5">NADPH</text><text id="u3_cN" x="179" y="31" text-anchor="middle" class="lblb">0</text>
+        <rect x="217" y="4" width="66" height="32" rx="7" fill="#FBF6DE" stroke="#e5d9a3"/><text x="250" y="16" text-anchor="middle" class="lbl" font-size="9.5">ATP (ACC)</text><text id="u3_cA" x="250" y="31" text-anchor="middle" class="lblb">0</text>
+        <rect x="288" y="4" width="68" height="32" rx="7" fill="#F5F3EF" stroke="#ddd6c9"/><text x="322" y="16" text-anchor="middle" class="lbl" font-size="9.5">CO₂ liberado</text><text id="u3_cO" x="322" y="31" text-anchor="middle" class="lblb">0</text>
+      </g>
+      <rect x="4" y="44" width="352" height="78" rx="14" fill="#EEF2F8" stroke="#9aa9c4" stroke-width="1.4"/>
+      <text x="14" y="60" class="lbl">Ácido graso sintasa (FAS)</text>
+      <path d="M14 88 q8 -14 18 -2" fill="none" stroke="#6b7fa0" stroke-width="3" stroke-linecap="round"/>
+      <text x="12" y="112" class="lbl" font-size="9.5">ACP</text>
+      <g id="u3_chain"></g>
+      <text id="u3_palT" x="44" y="112" class="lblb" font-size="11" style="opacity:0;transition:opacity .5s">Palmitato (16C) · lo libera la tioesterasa</text>
+      <text x="292" y="60" class="lbl" font-size="10">malonil-CoA</text>
+      <g id="u3_mal" style="opacity:0"><rect x="290" y="66" width="30" height="12" rx="2" fill="#FAD9C1" stroke="#d29a72"/><path d="M310 69v6" stroke="#d29a72"/><circle cx="324" cy="72" r="4" fill="#fff" stroke="#6c6b78"/></g>
+      <text id="u3_co2" x="318" y="98" class="lblb" font-size="11" fill="#6c6b78" style="opacity:0;transition:opacity .3s">−CO₂</text>
+      <g id="u3_r0" class="rc"><rect x="4" y="130" width="85" height="42" rx="9"/><text x="46" y="148" text-anchor="middle" class="lblb" font-size="11">1 · Unir</text><text x="46" y="163" text-anchor="middle" class="lbl" font-size="10">libera CO₂</text></g>
+      <g id="u3_r1" class="rc"><rect x="93" y="130" width="85" height="42" rx="9"/><text x="135" y="148" text-anchor="middle" class="lblb" font-size="11">2 · Reducir</text><text x="135" y="163" text-anchor="middle" class="lbl" font-size="10">usa NADPH</text></g>
+      <g id="u3_r2" class="rc"><rect x="182" y="130" width="85" height="42" rx="9"/><text x="224" y="148" text-anchor="middle" class="lblb" font-size="11">3 · Deshidratar</text><text x="224" y="163" text-anchor="middle" class="lbl" font-size="10">libera H₂O</text></g>
+      <g id="u3_r3" class="rc"><rect x="271" y="130" width="85" height="42" rx="9"/><text x="313" y="148" text-anchor="middle" class="lblb" font-size="11">4 · Reducir</text><text x="313" y="163" text-anchor="middle" class="lbl" font-size="10">usa NADPH</text></g>
+    </svg>
+  </div></div>
+  <div class="crank"><button class="chip" id="u3_turn"><svg class="crank-ic" id="u3_crankIc" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="#24543a" stroke-width="2.4"/><path d="M11 11 L18 4" stroke="#24543a" stroke-width="2.4" stroke-linecap="round"/><circle cx="18" cy="4" r="2.6" fill="#24543a"/></svg><span id="u3_turnL">Dar una vuelta</span></button><span class="cap" id="u3_turnInfo" style="margin:0">Parte con 1 acetil-CoA (2C).</span></div>
+  <span class="pnum">11</span>
+</div></section>
+</div>
+<div class="leaf">
+<section class="face front"><div class="pg">
+  <span class="kick">Sección 3 · El interruptor</span>
+  <div class="state" id="u3_st3" aria-live="polite"></div>
+  <div class="pop-slot" style="height:96px"><div class="pop" style="--d:.15s">
+    <svg id="u3_acc" viewBox="0 0 360 92" role="img" aria-label="ACC, malonil-CoA y la puerta CPT1">
+      <defs><marker id="u3_ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6c6b78"/></marker></defs>
+      <circle id="u3_lampG" cx="38" cy="42" r="31" fill="#F7EBB5" opacity=".5" style="transition:opacity .4s"/>
+      <circle id="u3_lamp" cx="38" cy="42" r="24" fill="#F7EBB5" stroke="#9d8a42" stroke-width="1.6" style="transition:fill .4s"/>
+      <text x="38" y="47" text-anchor="middle" class="lblb">ACC</text>
+      <text x="38" y="86" text-anchor="middle" class="lbl" font-size="10">interruptor</text>
+      <path d="M66 42 H80" stroke="#6c6b78" stroke-width="1.8" marker-end="url(#u3_ah4)"/>
+      <text x="86" y="28" class="lblb" font-size="11">Malonil-CoA</text>
+      <rect x="86" y="36" width="112" height="13" rx="6.5" fill="#f0ebe2"/>
+      <rect id="u3_malB" class="gbar" x="86" y="36" width="112" height="13" rx="6.5" fill="#FAD9C1"/>
+      <text x="86" y="66" class="lbl" font-size="10">alimenta la sintasa</text>
+      <g id="u3_inh" style="transition:opacity .4s"><path d="M202 42 H236" stroke="#C4655A" stroke-width="2.2"/><path d="M237 33 V51" stroke="#C4655A" stroke-width="3"/><text x="204" y="32" class="lbl" font-size="10" fill="#C4655A">inhibe</text></g>
+      <rect x="246" y="12" width="110" height="72" rx="14" fill="#FFFDF6" stroke="#b9a98a" stroke-width="1.6"/>
+      <text x="306" y="78" text-anchor="middle" class="lbl" font-size="10">mitocondria</text>
+      <rect id="u3_door" x="243" y="26" width="7" height="34" rx="2" fill="#8E75C9" style="transform-box:fill-box;transform-origin:50% 0;transition:transform .5s"/>
+      <text id="u3_cptT" x="306" y="30" text-anchor="middle" class="lblb" font-size="10.5">CPT1</text>
+      <g id="u3_fa" style="transition:opacity .4s"><path class="flow" d="M214 70 Q236 64 268 50" fill="none" stroke="#d29a72" stroke-width="2.2" marker-end="url(#u3_ah4)"/><text x="306" y="56" text-anchor="middle" class="lbl" font-size="10">β-oxidación</text></g>
+    </svg>
+  </div></div>
+  <div class="switches">
+    <button class="sw" id="u3_swI" aria-pressed="true"><span class="knob"></span><span>Insulina<small>activa la ACC</small></span></button>
+    <button class="sw" id="u3_swC" aria-pressed="true"><span class="knob"></span><span>Citrato abundante<small>activa la ACC</small></span></button>
+    <button class="sw" id="u3_swA" aria-pressed="false"><span class="knob"></span><span>AMPK · ejercicio<small>inhibe la ACC</small></span></button>
+    <button class="sw" id="u3_swG" aria-pressed="false"><span class="knob"></span><span>Glucagón, adrenalina<small>inhiben la ACC</small></span></button>
+  </div>
+  <span class="pnum">12</span>
+</div></section>
+<section class="face back"><div class="pg">
+  <span class="kick">Sección 4 · Tres etapas</span>
+  <h2>Del ladrillo al anillo en tres etapas</h2>
+  <p class="lead">El colesterol se fabrica sobre todo en el hígado. Tira de la lengüeta hacia abajo para recorrer la ruta.</p>
+  <div class="pullrow">
+    <div class="pop-slot grow"><div class="pop" style="--d:.05s">
+      <svg id="u4_chol" viewBox="0 0 300 196" role="img" aria-label="Síntesis de colesterol en tres etapas">
+        <defs><marker id="u4_ah5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6c6b78"/></marker></defs>
+        <g id="u4_cr0">
+          <rect x="14" y="10" width="22" height="15" rx="3" fill="#F7EBB5" stroke="#9d8a42"/><path d="M36 13 h5 a4.5 4.5 0 0 1 0 9 h-5" fill="none" stroke="#6b7fa0" stroke-width="2.6"/>
+          <rect x="52" y="10" width="22" height="15" rx="3" fill="#F7EBB5" stroke="#9d8a42"/><path d="M74 13 h5 a4.5 4.5 0 0 1 0 9 h-5" fill="none" stroke="#6b7fa0" stroke-width="2.6"/>
+          <rect x="90" y="10" width="22" height="15" rx="3" fill="#F7EBB5" stroke="#9d8a42"/><path d="M112 13 h5 a4.5 4.5 0 0 1 0 9 h-5" fill="none" stroke="#6b7fa0" stroke-width="2.6"/>
+          <text x="134" y="22" class="lblb" font-size="11">3 acetil-CoA</text>
+          <text x="134" y="36" class="lbl" font-size="10">citosol y retículo</text>
+        </g>
+        <g id="u4_cr1" class="fade">
+          <path d="M20 40 V50" stroke="#6c6b78" stroke-width="1.6" marker-end="url(#u4_ah5)"/>
+          <rect x="10" y="56" width="46" height="15" rx="3" fill="#F7EBB5" stroke="#9d8a42"/><path d="M56 59 h5 a4.5 4.5 0 0 1 0 9 h-5" fill="none" stroke="#6b7fa0" stroke-width="2.6"/>
+          <text x="4" y="86" class="lbl" font-size="9.5">HMG-CoA · 6C</text>
+          <path d="M68 64 H200" stroke="#6c6b78" stroke-width="1.8" marker-end="url(#u4_ah5)"/>
+          <rect x="72" y="53" width="116" height="20" rx="10" fill="#fff" stroke="#8E75C9" stroke-width="1.4"/>
+          <text x="130" y="67" text-anchor="middle" class="lblb" font-size="10">HMG-CoA reductasa</text>
+          <text x="138" y="86" text-anchor="middle" class="lbl" font-size="9">NADPH · paso controlado</text>
+          <rect x="204" y="56" width="48" height="15" rx="3" fill="#DCD0EE" stroke="#8E75C9"/>
+          <text x="228" y="86" text-anchor="middle" class="lblb" font-size="10.5">Mevalonato</text>
+        </g>
+        <g id="u4_cr2" class="fade">
+          <path d="M228 92 Q228 100 150 102 Q66 104 66 108" fill="none" stroke="#6c6b78" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#u4_ah5)"/>
+          <rect x="10" y="114" width="15" height="12" rx="2" fill="#EEE8F7" stroke="#8E75C9"/><rect x="28" y="114" width="15" height="12" rx="2" fill="#EEE8F7" stroke="#8E75C9"/><rect x="46" y="114" width="15" height="12" rx="2" fill="#EEE8F7" stroke="#8E75C9"/>
+          <rect x="64" y="114" width="15" height="12" rx="2" fill="#EEE8F7" stroke="#8E75C9"/><rect x="82" y="114" width="15" height="12" rx="2" fill="#EEE8F7" stroke="#8E75C9"/><rect x="100" y="114" width="15" height="12" rx="2" fill="#EEE8F7" stroke="#8E75C9"/>
+          <text x="62" y="140" text-anchor="middle" class="lbl" font-size="10">isoprenos (5C)</text>
+          <path d="M120 120 H146" stroke="#6c6b78" stroke-width="1.8" marker-end="url(#u4_ah5)"/>
+          <rect x="150" y="114" width="140" height="12" rx="6" fill="#DCD0EE" stroke="#8E75C9"/>
+          <text x="220" y="140" text-anchor="middle" class="lblb" font-size="10.5">Escualeno · 30C lineal</text>
+        </g>
+        <g id="u4_cr3" class="fade">
+          <path d="M220 146 Q220 152 120 156" fill="none" stroke="#6c6b78" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#u4_ah5)"/>
+          <polygon id="u4_rg1" points="" fill="#DCD0EE" stroke="#8E75C9" stroke-width="1.4"/>
+          <polygon id="u4_rg2" points="" fill="#DCD0EE" stroke="#8E75C9" stroke-width="1.4"/>
+          <polygon id="u4_rg3" points="" fill="#DCD0EE" stroke="#8E75C9" stroke-width="1.4"/>
+          <polygon points="65.6,146 80,140 90,152 80,164 65.6,158" fill="#DCD0EE" stroke="#8E75C9" stroke-width="1.4"/>
+          <path d="M90 152 L104 144 L116 152 L128 146" fill="none" stroke="#8E75C9" stroke-width="2"/>
+          <text x="140" y="172" class="lblb" font-size="11">Colesterol · 27C</text>
+          <text x="140" y="186" class="lbl" font-size="10">el escualeno se cierra en anillos</text>
+        </g>
+      </svg>
+    </div></div>
+    <div class="pulltrack" id="u4_pull" data-noswipe><div class="pullfill"></div><button class="pulltab" role="slider" aria-label="Tirador: avanzar por las etapas">Tira<br>↓</button></div>
+  </div>
+  <span class="pnum">13</span>
+</div></section>
+</div>
+<div class="leaf">
+<section class="face front"><div class="pg">
+  <span class="kick">Sección 4 · No confundir</span>
+  <div class="state" id="u4_st4" aria-live="polite"></div>
+  <div class="quiz" id="u4_quiz">
+    <div class="qhead"><b>¿Sintasa mitocondrial o reductasa?</b><span class="qn"></span></div>
+    <div class="qcard"></div>
+    <div class="qbtns"><button class="qb" data-a="S">HMG-CoA sintasa<br><small>mitocondrial</small></button><button class="qb" data-a="R">HMG-CoA<br><small>reductasa</small></button></div>
+    <div class="qfb" aria-live="polite"></div>
+    <div class="qdots"></div>
+  </div>
+  <span class="pnum">14</span>
+</div></section>
+<section class="face back"><div class="pg">
+  <span class="kick">Sección 4 · Termostato</span>
+  <h2>SREBP2, el termostato del colesterol</h2>
+  <p class="lead">Gira la perilla del colesterol celular. Con poco, SREBP2 viaja al núcleo y enciende síntesis y receptores de LDL.</p>
+  <div class="dialrow">
+    <div class="pop-slot grow"><div class="pop" style="--d:.05s">
+      <svg id="u4_cell4" viewBox="0 0 250 196" role="img" aria-label="Hepatocito con retículo, núcleo y receptores de LDL">
+        <defs><marker id="u4_ah6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6c6b78"/></marker></defs>
+        <text x="6" y="9" class="lbl" font-size="9.5">Sangre · partículas LDL</text>
+        <g fill="#FAD9C1" stroke="#d29a72"><circle cx="150" cy="10" r="6"/><circle cx="174" cy="14" r="6"/><circle cx="198" cy="9" r="6"/><circle cx="222" cy="15" r="6"/><circle cx="240" cy="7" r="5"/></g>
+        <rect x="4" y="30" width="242" height="162" rx="18" fill="#FFF8F0" stroke="#e3c9b0" stroke-width="1.6"/>
+        <text x="14" y="186" class="lbl" font-size="10">Hepatocito</text>
+        <g stroke="#4F86B8" stroke-width="2.4" fill="none" stroke-linecap="round">
+          <path data-th="0" class="fade" d="M40 32 V20 M40 22 L33 14 M40 22 L47 14"/>
+          <path data-th=".3" class="fade" d="M80 32 V20 M80 22 L73 14 M80 22 L87 14"/>
+          <path data-th=".5" class="fade" d="M120 32 V20 M120 22 L113 14 M120 22 L127 14"/>
+          <path data-th=".7" class="fade" d="M100 32 V20 M100 22 L93 14 M100 22 L107 14"/>
+          <path data-th=".85" class="fade" d="M60 32 V20 M60 22 L53 14 M60 22 L67 14"/>
+        </g>
+        <g id="u4_ldlIn" class="fade"><circle cx="60" cy="44" r="5" fill="#FAD9C1" stroke="#d29a72"/><circle cx="100" cy="50" r="5" fill="#FAD9C1" stroke="#d29a72"/><path class="flow" d="M80 36 V58" stroke="#d29a72" stroke-width="1.6" marker-end="url(#u4_ah6)"/></g>
+        <text x="140" y="46" class="lbl" font-size="10" fill="#4F86B8">receptores de LDL</text>
+        <path d="M14 96 q10 -10 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#c9bb9f" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+        <text x="14" y="80" class="lbl" font-size="10">Retículo endoplasmático</text>
+        <g fill="#DCD0EE" stroke="#8E75C9">
+          <ellipse data-th="0" class="fade" cx="26" cy="114" rx="9" ry="6"/><ellipse data-th=".35" class="fade" cx="48" cy="118" rx="9" ry="6"/>
+          <ellipse data-th=".6" class="fade" cx="70" cy="114" rx="9" ry="6"/><ellipse data-th=".8" class="fade" cx="92" cy="118" rx="9" ry="6"/>
+        </g>
+        <text x="14" y="136" class="lbl" font-size="10">enzimas de síntesis</text>
+        <circle cx="186" cy="134" r="44" fill="#F5F1FA" stroke="#8E75C9" stroke-width="1.6"/>
+        <text x="186" y="104" text-anchor="middle" class="lbl" font-size="10">Núcleo</text>
+        <rect id="u4_gene" x="160" y="150" width="52" height="10" rx="5" fill="#e6e0d5" style="transition:fill .4s"/>
+        <text x="186" y="174" text-anchor="middle" class="lbl" font-size="9.5">genes</text>
+        <g id="u4_sreb" style="transition:transform .5s cubic-bezier(.3,1.2,.5,1)">
+          <rect x="62" y="86" width="52" height="18" rx="9" fill="#CFE3F3" stroke="#4F86B8" stroke-width="1.4"/>
+          <text x="88" y="99" text-anchor="middle" class="lblb" font-size="10">SREBP2</text>
+        </g>
+      </svg>
+    </div></div>
+    <div class="dialbox" data-noswipe>
+      <svg class="dial" id="u4_dial" viewBox="0 0 120 120" aria-label="Perilla: colesterol celular"></svg>
+      <div class="wbtns"><button data-d="-1" aria-label="Menos colesterol">−</button><button data-d="1" aria-label="Más colesterol">+</button></div>
+      <span class="cap" id="u4_dialT"></span>
+    </div>
+  </div>
+  <span class="pnum">15</span>
+</div></section>
+</div>
+<div class="leaf">
+<section class="face front"><div class="pg">
+  <span class="kick">Sección 4 · Estatinas</span>
+  <div class="state" id="u4_st5" aria-live="polite"></div>
+  <div class="pop-slot" style="height:112px"><div class="pop" style="--d:.15s">
+    <svg id="u4_stat" viewBox="0 0 360 106" role="img" aria-label="Efecto de las estatinas en dos tiempos">
+      <text x="4" y="24" class="lblb" font-size="11">Síntesis hepática</text>
+      <rect x="128" y="13" width="226" height="15" rx="7.5" fill="#f0ebe2"/><rect id="u4_b0" class="gbar" x="128" y="13" width="226" height="15" rx="7.5" fill="#DCD0EE"/>
+      <text x="4" y="54" class="lblb" font-size="11">Receptores de LDL</text>
+      <rect x="128" y="43" width="226" height="15" rx="7.5" fill="#f0ebe2"/><rect id="u4_b1" class="gbar" x="128" y="43" width="226" height="15" rx="7.5" fill="#CFE3F3"/>
+      <text x="4" y="84" class="lblb" font-size="11">LDL en sangre</text>
+      <rect x="128" y="73" width="226" height="15" rx="7.5" fill="#f0ebe2"/><rect id="u4_b2" class="gbar" x="128" y="73" width="226" height="15" rx="7.5" fill="#FAD9C1"/>
+      <text x="354" y="103" text-anchor="end" class="lbl" font-size="9.5">Esquema conceptual, no a escala</text>
+    </svg>
+  </div></div>
+  <div class="seq"><button class="chip" id="u4_play">▶ <span id="u4_playL">Dar estatina</span></button>
+    <div class="steps"><span id="u4_k0">1 · Frena la reductasa</span><span id="u4_k1">2 · SREBP2 se activa</span><span id="u4_k2">3 · Más receptores</span></div></div>
+  <p class="cap" style="margin:0"><b>Mirada kinesiológica:</b> mialgias nuevas, debilidad proximal u orina oscura en quien toma estatinas: registrar y derivar al médico.</p>
+  <span class="pnum">16</span>
+</div></section>
+<section class="face back backcover"><div class="pg">
+  <div class="label"><div class="k">Idea final</div><p>El malonil-CoA es la bisagra: si está, la célula construye grasa; si falta, la oxida y exporta cetonas.</p></div>
+  <div class="art">
+    <svg viewBox="0 0 360 150" role="img" aria-label="Las tres rutas en paralelo">
+      <rect x="4" y="8" width="112" height="120" rx="12" fill="#FDEDEB" stroke="#C4655A"/>
+      <text x="60" y="30" text-anchor="middle" class="lblb">Cetogénesis</text><text x="60" y="52" text-anchor="middle" class="lbl">ayuno prolongado</text><text x="60" y="70" text-anchor="middle" class="lbl">mitocondria</text><text x="60" y="88" text-anchor="middle" class="lbl">hepática</text><text x="60" y="112" text-anchor="middle" class="lblb" font-size="11">HMGCS2</text>
+      <rect x="124" y="8" width="112" height="120" rx="12" fill="#FFF3E8" stroke="#d29a72"/>
+      <text x="180" y="30" text-anchor="middle" class="lblb">Ácidos grasos</text><text x="180" y="52" text-anchor="middle" class="lbl">después de comer</text><text x="180" y="70" text-anchor="middle" class="lbl">citosol</text><text x="180" y="112" text-anchor="middle" class="lblb" font-size="11">ACC</text>
+      <rect x="244" y="8" width="112" height="120" rx="12" fill="#F1ECF8" stroke="#8E75C9"/>
+      <text x="300" y="30" text-anchor="middle" class="lblb">Colesterol</text><text x="300" y="52" text-anchor="middle" class="lbl">según necesidad</text><text x="300" y="70" text-anchor="middle" class="lbl">citosol y retículo</text><text x="300" y="112" text-anchor="middle" class="lblb" font-size="9.5">HMG-CoA reductasa</text>
+      <text x="356" y="146" text-anchor="end" class="lbl" font-size="10">enzima de control en negrita</text>
+    </svg>
+  </div>
+  <div><span class="hint" data-first>↺ Volver a la portada</span></div>
+</div></section>
+</div>
+  </div></div></div></main>
+  <nav class="bar nav"><button id="prev" aria-label="Anterior">◀</button><div class="dots" id="dots"></div><button id="next" aria-label="Siguiente">▶</button></nav>
+</div>
+<script>
+/* ===================== FORMATO ===================== */
+// "tablet": planas 560×640 con inclinación leve (tablet o PC). "celular2": planas 420×400 (celular con dos planas).
+const FORMATO="celular2";
+const CFG={tablet:{PW:560,PH:640,tilt:9,max:1.3},celular2:{PW:420,PH:400,tilt:0,max:1.15}}[FORMATO];
+const NS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hexPts(cx,cy,r){let p=[];for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-90);p.push((cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1));}return p.join(" ");}
+document.querySelectorAll(".flap").forEach(f=>f.addEventListener("click",()=>{const on=f.classList.toggle("lifted");f.setAttribute("aria-expanded",on);}));
+document.querySelectorAll(".ticks[data-ticks]").forEach(t=>{const L=t.dataset.ticks.split("|");L.forEach((l,i)=>{const s=document.createElement("span");
+  s.style.left=`calc(26px + (100% - 52px) * ${L.length>1?i/(L.length-1):.5})`;s.innerHTML=l;t.appendChild(s);});});
+/* Rueda: initWheel(svg,[{n,c}],onSelect,{hub:["Línea 1","Línea 2"]}) → {select(i)} */
+function initWheel(W,sectors,onSelect,opt={}){
+  const N=sectors.length,step=360/N,C=131,R=120,r0=42;let rot=0,sel=0;
+  const pol=(a,r)=>{const t=(a-90)*Math.PI/180;return[C+r*Math.cos(t),C+r*Math.sin(t)];};
+  el("circle",{cx:C,cy:C+4,r:R+2,fill:"rgba(90,70,50,.18)"},W);
+  const G=el("g",{},W);G.style.transformOrigin=C+"px "+C+"px";
+  sectors.forEach((o,i)=>{const a0=i*step-step/2,a1=i*step+step/2,[x0,y0]=pol(a0,R),[x1,y1]=pol(a1,R),[u0,v0]=pol(a0,r0),[u1,v1]=pol(a1,r0);
+    el("path",{d:`M${u0} ${v0}L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${u1} ${v1}A${r0} ${r0} 0 0 0 ${u0} ${v0}Z`,fill:o.c,stroke:"#fff","stroke-width":2},G);
+    const g=el("g",{transform:`rotate(${i*step} ${C} ${C})`},G);
+    el("text",{x:C,y:C-86,"text-anchor":"middle",class:"lblb","font-size":N>8?11:12.5},g,o.n);
+    el("text",{x:C,y:C-70,"text-anchor":"middle",class:"lbl"},g,String(i+1));});
+  const [wa,wb]=[pol(-step/2,R+1),pol(step/2,R+1)],[wc,wd]=[pol(-step/2,r0-2),pol(step/2,r0-2)];
+  el("path",{d:`M${wc[0]} ${wc[1]}L${wa[0]} ${wa[1]}A${R+1} ${R+1} 0 0 1 ${wb[0]} ${wb[1]}L${wd[0]} ${wd[1]}Z`,fill:"none",stroke:"#2b2b36","stroke-width":2.5,"stroke-linejoin":"round"},W);
+  el("path",{d:`M${C-9} 2L${C+9} 2L${C} 13Z`,fill:"#2b2b36"},W);
+  el("circle",{cx:C,cy:C,r:r0-2,fill:"#fff",stroke:"#cfc7b8","stroke-width":1.5},W);
+  (opt.hub||[]).forEach((t,k,a)=>el("text",{x:C,y:C+4+(k-(a.length-1)/2)*15,"text-anchor":"middle",class:"lblb"},W,t));
+  const set=(r,an)=>{G.style.transition=an?"transform .65s cubic-bezier(.3,1.3,.5,1)":"none";G.style.transform=`rotate(${r}deg)`;};
+  function select(i){i=((i%N)+N)%N;const d=((-i*step-rot)%360+540)%360-180;rot+=d;set(rot,true);sel=i;onSelect(i);}
+  const ang=e=>{const b=W.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)*180/Math.PI;};
+  let dr=null;
+  W.addEventListener("pointerdown",e=>{dr={a:ang(e),r:rot,m:false};W.setPointerCapture(e.pointerId);});
+  W.addEventListener("pointermove",e=>{if(!dr)return;let d=((ang(e)-dr.a)%360+540)%360-180;if(Math.abs(d)>4)dr.m=true;if(dr.m){rot=dr.r+d;set(rot,false);}});
+  W.addEventListener("pointerup",e=>{if(!dr)return;const m=dr.m;dr=null;if(m)return select(Math.round(-rot/step));
+    const b=W.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;if(Math.hypot(dx,dy)<b.width*.16)return;
+    select(Math.round((Math.atan2(dx,-dy)*180/Math.PI-rot)/step));});
+  W.parentElement.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>select(sel+ +b.dataset.w));
+  set(0,false);onSelect(0);return{select,get sel(){return sel}};
+}
+/* ===================== MECÁNICAS NUEVAS (7–14) ===================== */
+/* 7 · Arrastrar y soltar en SVG: initDrag(svg, g, {onDrop(g,p)→true si acepta, onTap(g)}) ; posición base en data-x / data-y */
+function svgPt(svg,e){const b=svg.getBoundingClientRect(),v=svg.viewBox.baseVal,s=Math.min(b.width/v.width,b.height/v.height);
+  return{x:v.x+(e.clientX-b.left-(b.width-v.width*s)/2)/s,y:v.y+(e.clientY-b.top-(b.height-v.height*s)/2)/s};}
+function initDrag(svg,g,opt={}){
+  let st=null;
+  const place=(x,y,an)=>{g.style.transition=an?"transform .45s cubic-bezier(.3,1.3,.5,1),opacity .4s":"opacity .4s";g.style.transform=`translate(${x}px,${y}px)`;};
+  g.home=()=>place(+g.dataset.x,+g.dataset.y,true);
+  g.moveTo=(x,y)=>{g.dataset.x=x;g.dataset.y=y;place(x,y,true);};
+  g.reset=(x,y)=>{g.dataset.x=x;g.dataset.y=y;place(x,y,false);};
+  place(+g.dataset.x,+g.dataset.y,false);
+  g.addEventListener("pointerdown",e=>{if(g.classList.contains("off"))return;st={p:svgPt(svg,e),m:false};g.setPointerCapture(e.pointerId);g.classList.add("dragging");});
+  g.addEventListener("pointermove",e=>{if(!st)return;const p=svgPt(svg,e),dx=p.x-st.p.x,dy=p.y-st.p.y;if(Math.hypot(dx,dy)>5)st.m=true;if(st.m)place(+g.dataset.x+dx,+g.dataset.y+dy,false);});
+  g.addEventListener("pointerup",e=>{if(!st)return;const m=st.m,p=svgPt(svg,e);st=null;g.classList.remove("dragging");
+    if(!m){opt.onTap&&opt.onTap(g);return;}if(!(opt.onDrop&&opt.onDrop(g,p)))g.home();});
+  g.addEventListener("pointercancel",()=>{st=null;g.classList.remove("dragging");g.home();});
+}
+/* 8 · Tarjetas que se voltean */
+document.querySelectorAll(".flipc").forEach(f=>f.addEventListener("click",()=>{const on=f.classList.toggle("on");f.setAttribute("aria-pressed",on);}));
+/* 10 · Interruptores (el contenido escucha "click" después de este cambio) */
+document.querySelectorAll(".sw").forEach(s=>s.addEventListener("click",()=>s.setAttribute("aria-pressed",s.getAttribute("aria-pressed")!=="true")));
+/* 11 · Tirador vertical: initPull(track, onChange(v), pasos) ; tocar el tirador avanza un paso */
+function initPull(track,onChange,steps=0){
+  const tab=track.querySelector(".pulltab");let v=0,st=null;
+  function set(nv,an){v=clamp(nv,0,1);const H=track.offsetHeight-tab.offsetHeight;tab.style.transition=an?"top .45s cubic-bezier(.3,1.3,.5,1)":"none";
+    tab.style.top=(v*H)+"px";track.style.setProperty("--v",v);tab.setAttribute("aria-valuenow",Math.round(v*100));onChange(v);}
+  tab.addEventListener("pointerdown",e=>{const r=track.getBoundingClientRect();st={y:e.clientY,v,k:track.offsetHeight/r.height,H:track.offsetHeight-tab.offsetHeight,m:false};tab.setPointerCapture(e.pointerId);});
+  tab.addEventListener("pointermove",e=>{if(!st)return;const d=(e.clientY-st.y)*st.k;if(Math.abs(d)>4)st.m=true;if(st.m)set(st.v+d/st.H,false);});
+  tab.addEventListener("pointerup",()=>{if(!st)return;const m=st.m;st=null;const n=steps||4;
+    if(!m){set(v>=.999?0:(Math.floor(v*n+1e-6)+1)/n,true);return;}if(steps)set(Math.round(v*steps)/steps,true);});
+  tab.addEventListener("keydown",e=>{const n=steps||4;if(e.key==="ArrowDown"){set(v+1/n,true);e.preventDefault();}if(e.key==="ArrowUp"){set(v-1/n,true);e.preventDefault();}});
+  set(0,false);return{set,get v(){return v}};
+}
+/* 12 · Perilla: initDial(svg 120×120, onChange(v), v0, ["Poco","Mucho"]) ; botones [data-d] en el mismo contenedor */
+function initDial(svg,onChange,v0=0,labels=["Poco","Mucho"]){
+  const C=60,R=36;let v=v0,dr=false;
+  for(let i=0;i<=10;i++){const a=(-135+27*i-90)*Math.PI/180;
+    el("path",{d:`M${(C+44*Math.cos(a)).toFixed(1)} ${(C+44*Math.sin(a)).toFixed(1)}L${(C+52*Math.cos(a)).toFixed(1)} ${(C+52*Math.sin(a)).toFixed(1)}`,stroke:"#b9b1a2","stroke-width":i%5?1.3:2.4,"stroke-linecap":"round"},svg);}
+  el("text",{x:22,y:117,"text-anchor":"middle",class:"lbl","font-size":10},svg,labels[0]);
+  el("text",{x:98,y:117,"text-anchor":"middle",class:"lbl","font-size":10},svg,labels[1]);
+  el("circle",{cx:C,cy:C+3,r:R,fill:"rgba(90,70,50,.18)"},svg);
+  const K=el("g",{},svg);K.style.transformOrigin=`${C}px ${C}px`;
+  el("circle",{cx:C,cy:C,r:R,fill:"#F7EBB5",stroke:"#9d8a42","stroke-width":2},K);
+  el("path",{d:`M${C} ${C-R+6}V${C-12}`,stroke:"#6b5b20","stroke-width":4,"stroke-linecap":"round"},K);
+  el("circle",{cx:C,cy:C,r:7,fill:"#fff",stroke:"#9d8a42"},K);
+  svg.setAttribute("role","slider");svg.setAttribute("aria-valuemin",0);svg.setAttribute("aria-valuemax",100);
+  function set(nv,an=true){v=clamp(nv,0,1);K.style.transition=an?"transform .3s":"none";K.style.transform=`rotate(${-135+270*v}deg)`;svg.setAttribute("aria-valuenow",Math.round(v*100));onChange(v);}
+  const ang=e=>{const b=svg.getBoundingClientRect();return Math.atan2(e.clientX-b.left-b.width/2,-(e.clientY-b.top-b.height/2))*180/Math.PI;};
+  svg.addEventListener("pointerdown",e=>{dr=true;svg.setPointerCapture(e.pointerId);const a=ang(e);if(Math.abs(a)<=140)set((clamp(a,-135,135)+135)/270,false);});
+  svg.addEventListener("pointermove",e=>{if(!dr)return;const a=ang(e);if(Math.abs(a)<=160)set((clamp(a,-135,135)+135)/270,false);});
+  svg.addEventListener("pointerup",()=>dr=false);svg.addEventListener("pointercancel",()=>dr=false);
+  svg.parentElement.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>set(v+ +b.dataset.d*.25));
+  set(v0,false);return{set,get v(){return v}};
+}
+/* 13 · Clasificador: initQuiz(box, items[{t,a,f}], onEnd) ; botones .qb[data-a] dentro de box */
+function initQuiz(box,items,onEnd){
+  const q=box.querySelector(".qcard"),fb=box.querySelector(".qfb"),n=box.querySelector(".qn"),dots=box.querySelector(".qdots"),bs=[...box.querySelectorAll(".qb")];
+  let i=0,score=0;
+  function show(){bs.forEach(b=>{b.className="qb";b.disabled=false;});
+    if(i>=items.length){q.textContent=`Resultado: ${score} de ${items.length}`;n.textContent="Fin";bs.forEach(b=>b.disabled=true);
+      fb.innerHTML=`<span>${score===items.length?"¡Perfecto!":"Revisa las que fallaste y vuelve a intentarlo."}</span><button class="chip qagain">↺ Repetir</button>`;
+      fb.querySelector(".qagain").onclick=reset;onEnd&&onEnd(score);return;}
+    q.textContent=items[i].t;n.textContent=`${i+1} de ${items.length}`;fb.innerHTML="<span>Elige una opción.</span>";}
+  function reset(){i=0;score=0;dots.innerHTML="";items.forEach(()=>dots.appendChild(document.createElement("i")));show();}
+  bs.forEach(b=>b.onclick=()=>{const it=items[i];if(!it)return;const ok=b.dataset.a===it.a;if(ok)score++;
+    bs.forEach(x=>{x.disabled=true;if(x.dataset.a===it.a)x.classList.add("ok");else if(x===b)x.classList.add("no");});
+    dots.children[i].className=ok?"ok":"no";
+    fb.innerHTML=`<span><b>${ok?"Correcto.":"No es así."}</b> ${it.f}</span><button class="chip qnext">${i<items.length-1?"Siguiente →":"Ver resultado"}</button>`;
+    fb.querySelector(".qnext").onclick=()=>{i++;show();};});
+  reset();return{reset};
+}
+/* 14 · Secuencia animada: runSeq([fn,...], ms, alTerminar) */
+function runSeq(fns,ms,done){fns.forEach((f,k)=>setTimeout(f,250+k*ms));setTimeout(()=>done&&done(),250+fns.length*ms);}
+
+/* ===================== MOTOR B (no editar) ===================== */
+const Book=(()=>{
+  const {PW,PH,tilt,max}=CFG;
+  const root=document.documentElement;root.style.setProperty("--PW",PW+"px");root.style.setProperty("--PH",PH+"px");
+  const stage=$("stage"),scaler=$("scaler"),book=$("book"),dots=$("dots");
+  const leaves=[...book.querySelectorAll(".leaf")],L=leaves.length;let s=0,horiz=null,busy=0;const hooks={};
+  for(let i=0;i<=L;i++){const d=document.createElement("button");d.setAttribute("aria-label",i===0?"Portada":i===L?"Contratapa":"Planas "+(2*i-1)+" y "+(2*i));d.onclick=()=>go(i);dots.appendChild(d);}
+  function shift(){const k=s===0?-1:s===L?1:0;const tx=horiz?k*PW/2:0,ty=horiz?0:k*PH/2;
+    book.style.transform=`rotateX(${horiz?tilt:0}deg) translate(${tx}px,${ty}px)`;}
+  function zs(){leaves.forEach((lf,i)=>lf.style.zIndex=i<s?i+1:2*L-i);}
+  function layout(){
+    const r=stage.getBoundingClientRect(),pad=14;
+    const sH=Math.min((r.width-pad)/(2*PW),(r.height-pad)/PH),sV=Math.min((r.width-pad)/PW,(r.height-pad)/(2*PH));
+    const h=sH>=sV*0.95;
+    if(h!==horiz){book.classList.add("noanim");horiz=h;book.classList.toggle("h",h);book.classList.toggle("v",!h);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>book.classList.remove("noanim")));}
+    const W=h?2*PW:PW,H=h?PH:2*PH,sc=Math.min(h?sH:sV,max);
+    scaler.style.width=W+"px";scaler.style.height=H+"px";scaler.style.transform=`translate(-50%,-50%) scale(${sc})`;shift();
+  }
+  function visible(){return [leaves[s-1]&&leaves[s-1].querySelector(":scope>.face.back"),leaves[s]&&leaves[s].querySelector(":scope>.face.front")].filter(Boolean);}
+  function ui(){[...dots.children].forEach((d,i)=>d.setAttribute("aria-current",i===s));$("prev").disabled=s===0;$("next").disabled=s===L;
+    $("count").textContent=s===0?"Portada":s===L?"Contratapa":"Páginas "+(2*s-1)+"–"+(2*s);
+    const vis=visible();book.querySelectorAll(".leaf>.face").forEach(f=>f.inert=!vis.includes(f));}
+  function step(dir){
+    const lf=dir>0?leaves[s]:leaves[s-1];if(!lf)return;
+    book.querySelectorAll(".leaf>.face.live").forEach(f=>f.classList.remove("live"));
+    lf.style.zIndex=1000;lf.classList.toggle("turned",dir>0);s+=dir;shift();ui();
+    clearTimeout(busy);busy=setTimeout(()=>{zs();visible().forEach(f=>f.classList.add("live"));hooks[s]&&hooks[s]();},650);
+  }
+  function go(n){n=Math.max(0,Math.min(L,n));if(n===s)return;const dir=n>s?1:-1;step(dir);if(n!==s)setTimeout(()=>go(n),260);}
+  $("prev").onclick=()=>go(s-1);$("next").onclick=()=>go(s+1);
+  document.querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>go(s+1));
+  document.querySelectorAll("[data-first]").forEach(b=>b.onclick=()=>go(0));
+  document.addEventListener("keydown",e=>{if(e.target.matches("input"))return;if(e.key==="ArrowRight"||e.key==="ArrowDown")go(s+1);if(e.key==="ArrowLeft"||e.key==="ArrowUp")go(s-1);});
+  let sx=null,sy=0;
+  stage.addEventListener("pointerdown",e=>{if(e.target.closest("input,button,.flap,[data-noswipe],.hot")){sx=null;return;}sx=e.clientX;sy=e.clientY;});
+  stage.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+    const a=Math.abs(dx)>Math.abs(dy)?dx:dy;if(Math.abs(a)>50)go(s+(a<0?1:-1));});
+  window.addEventListener("resize",layout);zs();layout();ui();
+  return {go,onEnter:(i,f)=>hooks[i]=f,get estado(){return s}};
+})();
+/* ===================== CONTENIDO ===================== */
+(()=>{
+/* ---------- Página 1: orígenes (puntos para tocar) ---------- */
+$("u1_hexGlu").setAttribute("points",hexPts(20,26,11));
+$("u1_hexGlu3").setAttribute("points",hexPts(20,102,10));
+const SRC={
+  def:"<b>Encrucijada:</b> glúcidos, lípidos y proteínas convergen en el acetil-CoA. Toca los puntos de la página 1 para seguir cada origen.",
+  glu:"<b>Glucosa:</b> la glucólisis la convierte en piruvato, que entra a la mitocondria y se transforma en acetil-CoA.",
+  ag:"<b>Ácidos grasos:</b> la β-oxidación los corta en trozos sucesivos de dos carbonos; cada trozo se convierte en acetil-CoA.",
+  aa:"<b>Aminoácidos:</b> algunos también aportan acetil-CoA. Por eso es el punto donde se cruzan glúcidos, lípidos y proteínas.",
+  coa:"<b>Coenzima A:</b> derivada de la vitamina B5, es el asa que sostiene al acetilo y lo deja reactivo, listo para transferirse."
+};
+let sel1=null;
+function pick1(k){
+  sel1=(sel1===k)?null:k;
+  ["glu","ag","aa"].forEach(id=>$("u1_g-"+id).style.opacity=(!sel1||sel1==="coa"||sel1===id)?1:.15);
+  $("u1_coaHandle").style.strokeWidth=sel1==="coa"?8:5;
+  document.querySelectorAll("#u1_scene1 .hot").forEach(h=>h.querySelector(".dot").setAttribute("fill",h.dataset.k===sel1?"#A9DFBF":"#fff"));
+  $("u1_state1").innerHTML=SRC[sel1||"def"];
+}
+document.querySelectorAll("#u1_scene1 .hot").forEach(h=>h.addEventListener("click",()=>pick1(h.dataset.k)));
+$("u1_state1").innerHTML=SRC.def;
+
+/* ---------- Página 2: rueda de destinos ---------- */
+const DEST=[
+  {n:"Krebs / ATP",t:"Ciclo de Krebs y ATP",c:"#E6DCCB",m:"Quemar el ladrillo para calentar la casa.",l:"Matriz mitocondrial.",e:"Cuando la célula necesita energía; el acetil-CoA se une al oxaloacetato."},
+  {n:"Cetonas",t:"Cuerpos cetónicos",c:"#F3B7B0",m:"Empaquetarlo para enviarlo a otra casa.",l:"Mitocondria del hígado.",e:"Ayuno prolongado · HMG-CoA sintasa mitocondrial."},
+  {n:"Ác. grasos",t:"Ácidos grasos",c:"#FAD9C1",m:"Construir un muro largo.",l:"Citosol.",e:"Después de comer · ACC."},
+  {n:"Colesterol",t:"Colesterol",c:"#DCD0EE",m:"Una pieza compleja y rígida.",l:"Citosol y retículo endoplasmático.",e:"Después de comer · HMG-CoA reductasa."}
+];
+initWheel($("u1_wheel"),DEST,i=>{const o=DEST[i];
+  $("u1_panel").innerHTML=`<h3><i style="background:${o.c}"></i>${o.t}</h3><dl><dt>Metáfora</dt><dd>${o.m}</dd><dt>Dónde</dt><dd>${o.l}</dd><dt>Cuándo y enzima</dt><dd>${o.e}</dd></dl>`;
+},{hub:["Acetil","CoA"]});
+
+/* ---------- Página 3 y 4: lengüeta comida ⇄ ayuno ---------- */
+const ST=[
+  "<b>Recién comido:</b> insulina alta. El acetil-CoA viene de la glucosa, sale al citosol como citrato y se usa para construir ácidos grasos (ACC) y colesterol (HMG-CoA reductasa).",
+  "<b>Ayuno corto:</b> baja la insulina y sube el glucagón. El tejido adiposo libera ácidos grasos, el hígado empieza a oxidarlos y la construcción se frena.",
+  "<b>Ayuno prolongado:</b> el acetil-CoA viene de las grasas. El hígado exporta el sobrante como cuerpos cetónicos (HMG-CoA sintasa mitocondrial); la gluconeogénesis sostiene la glucemia."
+];
+const tab3=$("u1_tab3");
+function upd3(){
+  const t=tab3.value/100;
+  $("u1_insB").setAttribute("width",(112*(1-.85*t)).toFixed(1));
+  $("u1_gluB").setAttribute("width",(112*(.18+.82*t)).toFixed(1));
+  $("u1_fed").style.opacity=clamp(1-t*1.4,.1,1);
+  $("u1_fast").style.opacity=clamp((t-.25)*1.6,.1,1);
+  $("u1_state3").innerHTML=ST[t<.34?0:t<.72?1:2];
+}
+tab3.oninput=upd3;upd3();
+
+})();
+(()=>{
+/* ---------- Página 1 y 2: lengüeta comida → sin insulina ---------- */
+const bbox=$("u2_bbox");const BOX=[];
+[50,68,86,104,122,140].forEach((y,r)=>[314,334].forEach((x,c)=>{
+  const g=el("g",{class:"fade"},bbox);g.dataset.on=(.3+(r*2+c)*.06).toFixed(2);
+  el("rect",{x,y,width:15,height:12,rx:2,fill:"#F3B7B0",stroke:"#C4655A"},g);el("path",{d:`M${x} ${y+4} h15`,stroke:"#C4655A"},g);}));
+const ST1=[
+  "<b>Después de comer:</b> la insulina frena la lipólisis, llegan pocos ácidos grasos y el oxaloacetato recibe al acetil-CoA en Krebs. Casi no se forman cetonas.",
+  "<b>Ayuno:</b> baja la insulina y sube el glucagón. El tejido adiposo libera ácidos grasos y el hígado los oxida: aumenta el acetil-CoA.",
+  "<b>Ayuno prolongado:</b> el oxaloacetato se usa para fabricar glucosa. Con Krebs limitado, el sobrante se empaqueta en cuerpos cetónicos. Es cetosis adaptativa: el pH se conserva.",
+  "<b>Cetoacidosis:</b> con déficit grave de insulina (p. ej., diabetes tipo 1 descompensada) desaparece el freno. La producción supera al uso, los ácidos se acumulan y baja el pH."
+];
+const tab1=$("u2_tab1");
+function upd1(){
+  const t=tab1.value/100;
+  document.querySelectorAll("#u2_scene1 [data-on]").forEach(e=>e.style.opacity=t>=+e.dataset.on?1:0);
+  document.querySelectorAll("#u2_scene1 [data-off]").forEach(e=>e.style.opacity=t<+e.dataset.off?1:0);
+  const ins=t<=.67?1-t*.9:.4-(t-.67)*1.15;
+  $("u2_insB").setAttribute("width",(110*clamp(ins,.03,1)).toFixed(1));
+  const acid=t>.84;
+  $("u2_phT").textContent=acid?"↓ acidosis":"normal";$("u2_phT").setAttribute("fill",acid?"#C4655A":"#2b2b36");
+  $("u2_blood").setAttribute("fill",acid?"#F8D3CF":"#FDF1F0");
+  $("u2_state1").innerHTML=ST1[t<.17?0:t<.5?1:t<.84?2:3];
+}
+tab1.oninput=upd1;upd1();
+
+/* ---------- Página 3 y 4: pasos de la ruta ---------- */
+const Y="#F7EBB5",YS="#9d8a42",K="#F3B7B0",KS="#C4655A";
+const AC={n:2,f:Y,s:YS,coa:1,name:"Acetil-CoA",sub:"2C"};
+const AAC={n:4,f:K,s:KS,coa:0,name:"Acetoacetato",sub:"4C · 1.er cuerpo cetónico"};
+const STEPS=[
+  {e:"Tiolasa",in:[AC,AC],out:[{n:4,f:Y,s:YS,coa:1,name:"Acetoacetil-CoA",sub:"4C"}],
+   t:"<b>Paso 1 · Tiolasa:</b> une dos acetil-CoA y forma acetoacetil-CoA, de cuatro carbonos."},
+  {e:"HMG-CoA sintasa (HMGCS2)",in:[{n:4,f:Y,s:YS,coa:1,name:"Acetoacetil-CoA",sub:"4C"},AC],out:[{n:6,f:Y,s:YS,coa:1,name:"HMG-CoA",sub:"6C"}],
+   t:"<b>Paso 2 · HMGCS2:</b> suma otro acetil-CoA y forma HMG-CoA. Es el punto de control: la SIRT3 (con NAD⁺) la activa; el succinil-CoA la frena."},
+  {e:"HMG-CoA liasa",in:[{n:6,f:Y,s:YS,coa:1,name:"HMG-CoA",sub:"6C"}],out:[AAC,AC],
+   t:"<b>Paso 3 · HMG-CoA liasa:</b> corta el HMG-CoA, libera un acetil-CoA y deja el primer cuerpo cetónico: el acetoacetato."},
+  {e:"β-hidroxibutirato deshidrogenasa",in:[AAC,{txt:"NADH"}],out:[{n:4,f:K,s:KS,coa:0,name:"β-hidroxibutirato",sub:"el más abundante en sangre"}],
+   t:"<b>Paso 4 · β-HB deshidrogenasa:</b> con NADH reduce el acetoacetato a β-hidroxibutirato, el cuerpo cetónico más abundante en sangre."},
+  {e:"Espontánea (sin enzima)",in:[AAC],out:[{n:3,f:"#F7E1DE",s:KS,coa:0,name:"Acetona",sub:"se exhala"},{txt:"CO₂"}],
+   t:"<b>Sin enzima:</b> parte del acetoacetato pierde CO₂ de forma espontánea y forma acetona, que se elimina al respirar y no es combustible útil."}
+];
+function mol(g,x,y,m){
+  if(m.txt){el("rect",{x:x-24,y:y,width:48,height:18,rx:9,fill:"#fff",stroke:"#6c6b78"},g);el("text",{x,y:y+13,"text-anchor":"middle",class:"lblb","font-size":11},g,m.txt);return;}
+  const w=m.n*11+(m.coa?15:0),x0=x-w/2;
+  el("rect",{x:x0,y,width:m.n*11,height:16,rx:3,fill:m.f,stroke:m.s,"stroke-width":1.4},g);
+  for(let i=1;i<m.n;i++)el("path",{d:`M${x0+i*11} ${y+3} v10`,stroke:m.s,"stroke-width":i%2?.6:1.2,opacity:.7},g);
+  if(m.coa)el("path",{d:`M${x0+m.n*11} ${y+2} h6 a6 6 0 0 1 0 12 h-6`,fill:"none",stroke:"#6b7fa0","stroke-width":3.2,"stroke-linecap":"round"},g);
+  el("text",{x,y:y+30,"text-anchor":"middle",class:"lblb","font-size":11},g,m.name);
+  el("text",{x,y:y+42,"text-anchor":"middle",class:"lbl","font-size":10},g,m.sub);
+}
+function row(g,list,y){
+  const xs=list.length===1?[180]:[105,255];
+  list.forEach((m,i)=>mol(g,xs[i],y,m));
+  if(list.length>1)el("text",{x:180,y:y+13,"text-anchor":"middle",class:"lblb","font-size":16},g,"+");
+}
+const tab3=$("u2_tab3");
+function upd3(){
+  const i=Math.round(tab3.value/25),S=STEPS[i];
+  const rx=$("u2_rx");rx.innerHTML="";const g=el("g",{class:"stepin"},rx);
+  row(g,S.in,28);row(g,S.out,114);
+  $("u2_enz").textContent=S.e;
+  $("u2_stepN").textContent=i<4?`Paso ${i+1} de 4`:"Reacción espontánea";
+  $("u2_state3").innerHTML=S.t;
+}
+tab3.oninput=upd3;upd3();
+
+/* ---------- Página 4: rueda de tejidos ---------- */
+const TEJ=[
+  {n:"Hígado",c:"#FAD9C1",u:"No: las fabrica, pero no las consume.",k:"Le falta la SCOT, la enzima que reactiva el acetoacetato. Así el combustible sale hacia otros tejidos."},
+  {n:"Músculo",c:"#F2D7E8",u:"Sí, con facilidad en reposo.",k:"La SCOT reactiva el acetoacetato y la tiolasa da dos acetil-CoA para Krebs. El esfuerzo intenso depende más del glucógeno."},
+  {n:"Corazón",c:"#CFE3F3",u:"Sí, con facilidad.",k:"Oxida cuerpos cetónicos: SCOT, tiolasa y luego Krebs para producir ATP."},
+  {n:"Cerebro",c:"#DCD0EE",u:"Sí, tras varios días de ayuno.",k:"Casi no usa ácidos grasos, que viajan unidos a albúmina. Las cetonas, pequeñas e hidrosolubles, sí le llegan."},
+  {n:"Pulmón",c:"#E6DCCB",u:"No las usa: elimina la acetona.",k:"La acetona se exhala con la respiración; no es un combustible útil."}
+];
+initWheel($("u2_wheel"),TEJ,i=>{const o=TEJ[i];
+  $("u2_panel").innerHTML=`<h3><i style="background:${o.c}"></i>${o.n}</h3><dl><dt>¿Usa cetonas?</dt><dd>${o.u}</dd><dt>Clave</dt><dd>${o.k}</dd></dl>`;
+},{hub:["Cuerpos","cetónicos"]});
+
+})();
+(()=>{
+/* --- P1: arrastrar y soltar (citrato) --- */
+const dz=$("u3_dz"),A=$("u3_tkA"),O=$("u3_tkO"),Ci=$("u3_tkC");
+const T1={
+  s0:"<b>La bodega:</b> el acetil-CoA se forma en la mitocondria, pero los ácidos grasos se construyen en el citosol. Arrastra o toca las piezas de la página 1.",
+  bA:"<b>Rebota:</b> la membrana mitocondrial interna no deja pasar al acetil-CoA. Necesita un disfraz: únelo al oxaloacetato.",
+  bO:"<b>Tampoco así:</b> el oxaloacetato no es la carga. Llévalo hasta el acetil-CoA para formar citrato.",
+  s1:"<b>Disfraz listo:</b> acetil-CoA + oxaloacetato forman citrato (6C), la primera reacción de Krebs. Con energía de sobra, el citrato no sigue en Krebs: sale por un transportador.",
+  s2:"<b>En el citosol:</b> la ATP-citrato liasa gasta ATP y rompe el citrato. Recupera acetil-CoA para la ACC y oxaloacetato, que pasa a malato y piruvato generando parte del NADPH."
+};
+function flashX(){const x=$("u3_xmark");x.style.opacity=1;setTimeout(()=>x.style.opacity=0,1000);}
+function merge(){A.moveTo(92,100);O.moveTo(92,100);
+  setTimeout(()=>{A.classList.add("off");O.classList.add("off");Ci.reset(92,100);Ci.classList.remove("off");},380);
+  $("u3_st1").innerHTML=T1.s1;$("u3_dzHint").textContent="Ahora lleva el citrato al citosol.";}
+function cross(){Ci.moveTo(232,100);setTimeout(()=>{Ci.classList.add("off");$("u3_split").style.opacity=1;},650);
+  $("u3_st1").innerHTML=T1.s2;$("u3_dzHint").textContent="Listo: el acetil-CoA ya está en el citosol.";}
+const inCyto=p=>p.x>176;
+const near=(p,g)=>Math.hypot(p.x-g.dataset.x,p.y-g.dataset.y)<46;
+initDrag(dz,A,{onTap:merge,onDrop:(g,p)=>{if(inCyto(p)){flashX();$("u3_st1").innerHTML=T1.bA;return false;}if(near(p,O)){merge();return true;}return false;}});
+initDrag(dz,O,{onTap:merge,onDrop:(g,p)=>{if(inCyto(p)){flashX();$("u3_st1").innerHTML=T1.bO;return false;}if(near(p,A)){merge();return true;}return false;}});
+initDrag(dz,Ci,{onTap:cross,onDrop:(g,p)=>{if(inCyto(p)){cross();return true;}return false;}});
+function reset1(){A.classList.remove("off");O.classList.remove("off");Ci.classList.add("off");A.reset(62,62);O.reset(62,128);
+  $("u3_split").style.opacity=0;$("u3_st1").innerHTML=T1.s0;$("u3_dzHint").textContent="Arrastra o toca las piezas.";}
+$("u3_dzReset").onclick=reset1;reset1();
+
+/* --- P3: manivela de la ácido graso sintasa --- */
+const chain=$("u3_chain");let turns=0,nadph=0,busy=false,ang=0;
+function unit(k){el("rect",{x:34+k*19,y:82,width:17,height:12,rx:2,fill:k?"#FAD9C1":"#F7EBB5",stroke:k?"#d29a72":"#9d8a42",class:"stepin"},chain);}
+function counters(){$("u3_cV").textContent=`${turns}/7`;$("u3_cC").textContent=2+2*turns;$("u3_cN").textContent=nadph;$("u3_cA").textContent=turns;$("u3_cO").textContent=turns;}
+function hl(i){[$("u3_r0"),$("u3_r1"),$("u3_r2"),$("u3_r3")].forEach((r,j)=>r.classList.toggle("on",j===i));}
+function reset3(){chain.innerHTML="";unit(0);turns=0;nadph=0;counters();hl(-1);$("u3_palT").style.opacity=0;
+  $("u3_turnL").textContent="Dar una vuelta";$("u3_turnInfo").textContent="Parte con 1 acetil-CoA (2C).";}
+function turn(){
+  if(busy)return;if(turns>=7){reset3();return;}
+  busy=true;$("u3_turn").disabled=true;ang+=360;$("u3_crankIc").style.transform=`rotate(${ang}deg)`;
+  const M=$("u3_mal"),k=turns+1;M.style.transition="none";M.style.transform="translate(0px,0px)";M.style.opacity=1;
+  hl(0);$("u3_turnInfo").textContent="Condensación: entra un malonil-CoA.";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{M.style.transition="transform .45s ease-in";M.style.transform=`translate(${34+k*19-290}px,16px)`;}));
+  setTimeout(()=>{M.style.opacity=0;unit(k);$("u3_co2").style.opacity=1;turns=k;counters();},480);
+  setTimeout(()=>{$("u3_co2").style.opacity=0;hl(1);nadph++;counters();$("u3_turnInfo").textContent="Primera reducción: cetona → alcohol.";},900);
+  setTimeout(()=>{hl(2);$("u3_turnInfo").textContent="Deshidratación: sale agua, queda un doble enlace.";},1400);
+  setTimeout(()=>{hl(3);nadph++;counters();$("u3_turnInfo").textContent="Segunda reducción: cadena saturada.";},1900);
+  setTimeout(()=>{hl(-1);busy=false;$("u3_turn").disabled=false;
+    if(turns===7){$("u3_palT").style.opacity=1;$("u3_turnL").textContent="Reiniciar";$("u3_turnInfo").textContent="7 vueltas: 7 ATP y 14 NADPH por palmitato.";}
+    else $("u3_turnInfo").textContent=`Vuelta ${turns} lista: ${2+2*turns} carbonos.`;},2400);
+}
+$("u3_turn").onclick=turn;reset3();
+
+/* --- P4: interruptores de la ACC --- */
+const SW={I:$("u3_swI"),C:$("u3_swC"),A:$("u3_swA"),G:$("u3_swG")};
+const T4={
+  on:"<b>ACC encendida:</b> se forma malonil-CoA, que alimenta la sintasa y cierra la CPT1. La célula construye grasa sin oxidarla al mismo tiempo.",
+  ampk:"<b>AMPK activa:</b> en el ejercicio la AMPK inhibe la ACC2, baja el malonil-CoA y se abre la CPT1: el músculo oxida más ácidos grasos.",
+  off:"<b>ACC apagada:</b> cae el malonil-CoA, la CPT1 abre la puerta y los ácidos grasos entran a la mitocondria a oxidarse."
+};
+function upd4(){const on=k=>SW[k].getAttribute("aria-pressed")==="true";
+  const lvl=clamp(.3+.3*on("I")+.25*on("C")-.45*on("A")-.35*on("G"),0,1),act=lvl>.45;
+  $("u3_lamp").setAttribute("fill",act?"#F7EBB5":"#ece7dd");$("u3_lampG").style.opacity=act?.5:0;
+  $("u3_malB").style.transform=`scaleX(${act?lvl:.12})`;
+  $("u3_door").style.transform=act?"scaleY(1)":"scaleY(.18)";
+  $("u3_fa").style.opacity=act?.12:1;$("u3_inh").style.opacity=act?1:.15;
+  $("u3_cptT").textContent=act?"CPT1 cerrada":"CPT1 abierta";
+  $("u3_st3").innerHTML=act?T4.on:(on("A")?T4.ampk:T4.off);}
+Object.values(SW).forEach(s=>s.addEventListener("click",upd4));upd4();
+
+})();
+(()=>{
+/* --- P1: tirador por las tres etapas --- */
+$("u4_rg1").setAttribute("points",hexPts(24,170,12));
+$("u4_rg2").setAttribute("points",hexPts(44.8,170,12));
+$("u4_rg3").setAttribute("points",hexPts(55.2,152,12));
+const ST4=[
+  "<b>Punto de partida:</b> la célula fabrica colesterol a partir de acetil-CoA, sobre todo en el hígado, o lo capta de la sangre. Tira de la lengüeta.",
+  "<b>Etapa 1 · Mevalonato:</b> tres acetil-CoA forman HMG-CoA (6C). La HMG-CoA reductasa, en el retículo endoplasmático, lo reduce con NADPH: es el paso controlado.",
+  "<b>Etapa 2 · Escualeno:</b> el mevalonato da unidades de cinco carbonos (isoprenos) que se ensamblan en escualeno, una cadena lineal de 30 carbonos.",
+  "<b>Etapa 3 · Colesterol (27C):</b> el escualeno se pliega y cierra en anillos. Sirve a membranas, hormonas esteroides, ácidos biliares y vitamina D."
+];
+initPull($("u4_pull"),v=>{const s=v<.2?0:v<.53?1:v<.86?2:3;
+  [$("u4_cr1"),$("u4_cr2"),$("u4_cr3")].forEach((g,i)=>g.style.opacity=s>=i+1?1:.07);$("u4_st4").innerHTML=ST4[s];},3);
+
+/* --- P2: clasificador sintasa / reductasa --- */
+initQuiz($("u4_quiz"),[
+  {t:"Pertenece a la cetogénesis",a:"S",f:"La sintasa mitocondrial (HMGCS2) es la enzima de control de la cetogénesis."},
+  {t:"Está en el retículo endoplasmático",a:"R",f:"La reductasa trabaja en la membrana del retículo."},
+  {t:"Trabaja en la matriz mitocondrial del hígado",a:"S",f:"Allí forma HMG-CoA para fabricar cuerpos cetónicos."},
+  {t:"Transforma HMG-CoA en mevalonato",a:"R",f:"Es el paso controlado de la síntesis de colesterol."},
+  {t:"Predomina durante el ayuno",a:"S",f:"En el ayuno se enciende la cetogénesis."},
+  {t:"Usa NADPH como poder reductor",a:"R",f:"La reductasa reduce el HMG-CoA con NADPH."},
+  {t:"La inhiben las estatinas",a:"R",f:"Las estatinas bloquean la HMG-CoA reductasa."},
+  {t:"Forma HMG-CoA en la ruta de las cetonas",a:"S",f:"Ojo: el colesterol usa otra sintasa, citosólica."}
+]);
+
+/* --- P3: perilla del termostato SREBP2 --- */
+const T5={
+  low:"<b>Poco colesterol:</b> SREBP2 se libera del retículo, viaja al núcleo y activa genes: más enzimas de síntesis y más receptores de LDL, que captan LDL de la sangre.",
+  mid:"<b>Colesterol intermedio:</b> SREBP2 se activa a medias; la célula ajusta cuánto fabrica y cuánto capta.",
+  high:"<b>Suficientes esteroles:</b> SREBP2 queda retenida en el retículo y bajan las enzimas de síntesis y los receptores de LDL. El termostato apaga la calefacción."
+};
+let playing=false;
+initDial($("u4_dial"),c=>{const n=1-c,m=clamp((n-.3)/.5,0,1);
+  $("u4_cell4").querySelectorAll("[data-th]").forEach(e=>e.style.opacity=n>=+e.dataset.th?1:.08);
+  $("u4_ldlIn").style.opacity=clamp((n-.3)*2,0,1);
+  $("u4_sreb").style.transform=`translate(${(98*m).toFixed(1)}px,${(44*m).toFixed(1)}px)`;
+  $("u4_gene").setAttribute("fill",m>.6?"#F7EBB5":"#e6e0d5");
+  $("u4_dialT").textContent=c<.35?"Poco":c<.7?"Intermedio":"Suficiente";
+  if(!playing)$("u4_st5").innerHTML=c<.35?T5.low:c<.7?T5.mid:T5.high;
+},.85,["Poco","Mucho"]);
+
+/* --- P4: secuencia de las estatinas --- */
+const BR=[$("u4_b0"),$("u4_b1"),$("u4_b2")],KS=[$("u4_k0"),$("u4_k1"),$("u4_k2")];
+const bars=a=>a.forEach((v,i)=>BR[i].style.transform=`scaleX(${v})`);
+const SQ=[
+  "<b>1 · Primer efecto:</b> la estatina inhibe la HMG-CoA reductasa y disminuye la síntesis hepática de colesterol.",
+  "<b>2 · El hepatocito lo percibe:</b> con menos colesterol dentro, activa SREBP2.",
+  "<b>3 · Segundo efecto:</b> aumentan los receptores de LDL y el hígado retira más LDL de la sangre. Esto explica gran parte de la baja del LDL."
+];
+bars([.75,.35,.8]);
+$("u4_play").onclick=()=>{if(playing)return;playing=true;$("u4_play").disabled=true;bars([.75,.35,.8]);KS.forEach(k=>k.classList.remove("on"));
+  runSeq([
+    ()=>{bars([.25,.35,.8]);KS[0].classList.add("on");$("u4_st5").innerHTML=SQ[0];},
+    ()=>{bars([.25,.5,.78]);KS[1].classList.add("on");$("u4_st5").innerHTML=SQ[1];},
+    ()=>{bars([.25,.88,.35]);KS[2].classList.add("on");$("u4_st5").innerHTML=SQ[2];}
+  ],1900,()=>{playing=false;$("u4_play").disabled=false;$("u4_playL").textContent="Repetir";});};
+
+})();
+</script>
+</body>
+</html>
