@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Luis Flores Abarca">
+<title>Arma el pedido de tu juego serio · Kinesiología UOH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Estilo Kineluis: blancos cálidos, pasteles, azul #3f6889, verde solo en la idea clave; Source Serif 4 + Arial.
+   Todo el CSS vive bajo .jsp para poder pegar la <section> dentro de otra página sin choques. */
+.jsp{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#12181c);--alt:light-dark(#f2f4f3,#171e23);--card:light-dark(#ffffff,#1c252b);
+--ink:light-dark(#1e2a32,#e8edf0);--ink2:light-dark(#4f5b65,#b3bec6);--ink3:light-dark(#5b6670,#9aa6ae);
+--acc:light-dark(#3f6889,#8fb6d6);--accf:#3f6889;--line:light-dark(#e2e5e3,#2e3a42);
+--azul:light-dark(#cfe0ec,#22384a);--dur:light-dark(#f6e3c8,#4a3a25);--lav:light-dark(#e3dcf2,#363049);--gris:light-dark(#e9ecea,#2a3135);
+--verde:light-dark(#A9DFBF,#2e5a41);--aviso:light-dark(#8a5a1c,#e8c08a);
+--serif:"Source Serif 4","Source Serif Pro",Georgia,serif;
+background:var(--bg);color:var(--ink);font:17px/1.6 Arial,Helvetica,sans-serif;padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.jsp *{box-sizing:border-box;min-width:0}
+.jsp .wrap{max-width:1200px;margin:0 auto}
+.jsp .lbl{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:0 0 8px}
+.jsp h2,.jsp h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+.jsp h2{font-size:clamp(28px,3.8vw,44px);margin-bottom:10px}
+.jsp h3{font-size:21px;margin:0 0 8px}
+.jsp p{margin:0 0 12px}
+.jsp .autor{font-size:15px;color:var(--ink3);margin:0 0 14px}
+.jsp .autor b{color:var(--ink2)}
+.jsp .lead{font-size:19px;color:var(--ink2);max-width:70ch;margin-bottom:24px}
+.jsp .g2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.jsp .g2{grid-template-columns:minmax(0,1fr)}}
+.jsp .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.jsp .paso{display:flex;align-items:center;gap:10px;margin:22px 0 8px}
+.jsp .paso:first-child{margin-top:0}
+.jsp .num{width:30px;height:30px;border-radius:50%;background:var(--accf);color:#fff;font:700 16px/30px var(--serif);text-align:center;flex:none}
+.jsp label{font-weight:700;font-size:15px;display:block;margin:12px 0 4px}
+.jsp input[type=text],.jsp select{font:16px Arial,sans-serif;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.jsp button{font:700 16px Arial,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.jsp button:hover{border-color:var(--acc)}
+.jsp :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* modelos */
+.jsp .mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.jsp .mods{grid-template-columns:minmax(0,1fr)}}
+.jsp .mod{position:relative;display:block;margin:0;padding:12px 14px 12px 44px;border:2px solid var(--line);border-radius:14px;cursor:pointer;font-weight:400;background:var(--card);transition:border-color .2s,background .2s}
+.jsp .mod input{position:absolute;left:14px;top:15px;width:20px;height:20px;accent-color:var(--accf);margin:0}
+.jsp .mod b{display:block;font-size:16px}
+.jsp .mod .pts{display:block;font-size:14px;color:var(--ink2)}
+.jsp .mod .nota{display:block;font-size:14px;color:var(--ink3)}
+.jsp .mod.mp{border-left:6px solid var(--azul)}
+.jsp .mod.mn{border-left:6px solid var(--dur)}
+.jsp .mod:has(input:checked){border-color:var(--accf);background:light-dark(#f3f8fb,#1f2c36)}
+.jsp .mod.no{opacity:.55}
+.jsp .tag{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--verde);color:#1e2a32;vertical-align:2px}
+.jsp .tag[hidden]{display:none}
+.jsp .lic{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--azul);color:var(--ink);margin:2px 0 10px}
+/* casillas */
+.jsp .chk{display:flex;gap:10px;align-items:center;font-weight:400;margin:0;padding:6px 0;cursor:pointer;font-size:16px}
+.jsp .chk input{width:22px;height:22px;flex:none;accent-color:var(--accf);margin:0}
+.jsp .chk code{font:700 15px Consolas,Menlo,monospace}
+.jsp .chk .txt{flex:1}
+.jsp .barra{display:grid;grid-template-columns:70px 2.2em;gap:6px;align-items:center}
+.jsp .tr{height:12px;background:var(--gris);border-radius:6px;overflow:hidden}
+.jsp .tr span{display:block;height:100%;background:var(--accf);border-radius:6px}
+.jsp .v{font:700 16px var(--serif);color:var(--acc);text-align:right}
+.jsp .ayuda{font-size:15px;color:var(--ink2);margin:0 0 4px}
+.jsp .grupo{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:12px 0 0}
+.jsp .chk .por{display:block;font-size:13px;color:var(--ink3)}
+.jsp .chk .est{color:#c89a5c;font-weight:700;margin-left:4px}
+.jsp .opc{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.jsp .op{display:inline-flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border:2px solid var(--line);border-radius:999px;font-weight:400;font-size:15px;cursor:pointer;background:var(--card);min-height:44px}
+.jsp .op input{width:18px;height:18px;margin:0;accent-color:var(--accf)}
+.jsp .op:has(input:checked){border-color:var(--accf);background:light-dark(#f3f8fb,#1f2c36);font-weight:700}
+.jsp .mapa{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:light-dark(#f7f8f7,#161d22)}
+.jsp .mapa summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--acc);min-height:44px;list-style-position:inside}
+.jsp .mapa[open] summary{border-bottom:1px solid var(--line)}
+.jsp .mapa .ayuda{padding:10px 16px 0}
+.jsp .seccion{padding:4px 16px 12px}
+.jsp .seccion h4{font:700 14px Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:12px 0 6px}
+.jsp .lstpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
+@media(max-width:560px){.jsp .lstpts{grid-template-columns:minmax(0,1fr)}}
+.jsp .pt{display:flex;align-items:center;gap:8px;margin:0;padding:4px 6px;border-radius:8px;font-weight:400;font-size:15px;cursor:pointer}
+.jsp .pt input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accf)}
+.jsp .pt .n{font:700 14px Consolas,Menlo,monospace;min-width:2.4em;color:var(--acc)}
+.jsp .pt:has(input:checked){background:var(--azul)}
+.jsp .nota2{font-size:14px;color:var(--ink3);margin:6px 0 0}
+.jsp .sub{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin:14px 0 2px;border-top:1px dashed var(--line);padding-top:10px}
+/* salida */
+.jsp .sticky{position:sticky;top:16px}
+.jsp .cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.jsp pre{background:light-dark(#f7f8f7,#0f1417);border:1px solid var(--line);border-radius:12px;padding:16px;font:14px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:var(--ink)}
+.jsp .aviso{display:none;margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--dur);color:var(--ink);font-size:15px}
+.jsp .aviso.on{display:block}
+.jsp .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.jsp .chip{padding:3px 10px;border-radius:999px;font-size:14px;background:var(--azul);color:var(--ink)}
+.jsp .chip i{font-style:normal;font-weight:700;font-family:Consolas,Menlo,monospace}
+.jsp .ficha{margin-top:16px}
+.jsp .ficha p{font-size:15px;color:var(--ink2);margin:6px 0 0}
+.jsp .ev{border-left:6px solid var(--accf);background:var(--card);border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0 0}
+.jsp .ev q{font-style:italic;display:block;margin-bottom:4px}
+.jsp .ev small{color:var(--ink3);font-size:14px}
+.jsp .key{background:var(--verde);color:#1e2a32;border-radius:16px;padding:16px 20px;font-size:18px;margin-top:22px}
+.jsp .key b:first-child{font-family:var(--serif)}
+@media (prefers-reduced-motion:reduce){.jsp *{transition:none!important}}
+</style>
+</head>
+<body style="margin:0">
+
+<section class="jsp" id="pedido-juego-serio">
+ <div class="wrap">
+  <p class="lbl">Juegos serios · Cómo pedirlos</p>
+  <h2>Arma el pedido de tu juego serio</h2>
+  <p class="autor">Autor: <b>Luis Flores Abarca</b></p>
+  <p class="lead">Elige el objetivo terapéutico y el modelo que reconoce el movimiento; la herramienta escribe el pedido con los tecnicismos justos: puntos clave, cámara, tarea, retroalimentación, medidas y seguridad.</p>
+
+  <div class="g2">
+   <div class="card">
+    <div class="paso"><span class="num">1</span><h3>El juego</h3></div>
+    <label for="jTema">Tema del juego</label>
+    <input type="text" id="jTema" value="un tricahue que esquiva rocas en un cajón de río">
+    <label for="jQuien">Para quién</label>
+    <input type="text" id="jQuien" value="personas mayores en rehabilitación de hombro">
+
+    <div class="paso"><span class="num">2</span><h3>Objetivo terapéutico</h3></div>
+    <label for="jObj" style="margin-top:0">¿Qué quieres entrenar?</label>
+    <select id="jObj"></select>
+    <div id="jOtro" hidden>
+     <label for="jObjTxt">Escribe el objetivo terapéutico</label>
+     <input type="text" id="jObjTxt" placeholder="Ej.: prono-supinación de antebrazo después de una fractura de radio distal">
+     <label for="jMovTxt">¿Qué movimiento controla el juego? (opcional)</label>
+     <input type="text" id="jMovTxt" placeholder="Ej.: girar la palma hacia arriba mueve el personaje a la derecha">
+     <p class="ayuda" style="margin-top:6px">Luego marca los puntos clave en «Ver los puntos del modelo», en el paso 3.</p>
+    </div>
+
+    <div class="paso"><span class="num">3</span><h3>Modelo que reconoce el movimiento</h3></div>
+    <p class="lic">Todos con licencia Apache 2.0 y corren en el navegador</p>
+    <div class="mods" id="jMods" role="radiogroup" aria-label="Modelo de reconocimiento"></div>
+    <details class="mapa" id="jMapa">
+     <summary id="jMapaSum">Ver los puntos del modelo</summary>
+     <p class="ayuda">Número → punto. Izquierda y derecha son las de la persona, no las de la pantalla. Marca los que usará el juego; los del objetivo vienen marcados.</p>
+     <div id="jMapaLst"></div>
+    </details>
+
+    <div class="paso"><span class="num">4</span><h3>Qué medir para ver progreso</h3></div>
+    <p class="ayuda">★ = núcleo recomendado: cuánto practicó (dosis), cuánto logró y cómo se movió.</p>
+    <div id="jMet"></div>
+
+    <div class="paso"><span class="num">5</span><h3>Diseño del juego</h3></div>
+    <p class="sub" style="border:0;padding-top:0;margin-top:0">Pantalla</p>
+    <div id="jPan"></div>
+    <p class="sub">Tipo de tarea</p>
+    <div class="opc" id="jTarea" role="radiogroup" aria-label="Tipo de tarea"></div>
+    <div id="jTarOtra" hidden><label for="jTarTxt">Escribe la tarea</label><input type="text" id="jTarTxt" placeholder="Ej.: regar plantas que aparecen en el jardín inclinando el brazo"></div>
+    <p class="sub">Figuras y escenario</p>
+    <div class="opc" id="jFig" role="radiogroup" aria-label="Figuras y escenario"></div>
+    <div id="jFigX"></div>
+    <p class="sub">Retroalimentación</p>
+    <div id="jRet"></div>
+    <p class="sub">Desafío y progresión</p>
+    <div id="jDes"></div>
+    <p class="sub">Sesión y datos</p>
+    <div id="jSes"></div>
+   </div>
+
+   <div class="sticky">
+    <div class="cab"><b>Tu pedido al modelo</b><button type="button" id="jCopiar">Copiar</button></div>
+    <pre id="jOut" aria-live="polite"></pre>
+    <p class="aviso" id="jAviso" role="status"></p>
+    <div class="card ficha">
+     <b>Puntos clave que usará</b>
+     <div class="chips" id="jPts"></div>
+     <p id="jCam"></p>
+    </div>
+    <p class="sub" style="margin-top:18px">Por qué estas opciones</p>
+    <div class="ev"><q>meaningful play, handling of failures, emphasising challenge, and the value of feedback</q>Los rasgos que comparten los juegos serios útiles tras un ACV: sentido, manejo del error, desafío y retroalimentación.<br><small>Mubin et al. Disabil Rehabil Assist Technol 2022;17(2):159-65</small></div>
+    <div class="ev"><q>complied with at least 8 neurorehabilitation principles showed better overall effects</q>Dosis, dificultad creciente, práctica variable, tarea con objetivo y retroalimentación, entre otros (Maier et al., 2019).<br><small>Doumas et al. J Neuroeng Rehabil 2021;18:100</small></div>
+    <div class="ev"><q>may not distinguish recovery from compensation</q>Por eso conviene medir la compensación del tronco y la calidad del movimiento, no solo el logro.<br><small>Demers y Levin. Neurorehabil Neural Repair 2017;31(7):623-37</small></div>
+   </div>
+  </div>
+  <div class="key"><b>Qué significa:</b> el modelo escribe el código del juego; tú aportas el objetivo terapéutico, la tarea, cómo se mide el progreso y cómo jugar con seguridad.</div>
+ </div>
+</section>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+
+/* Puntos clave por sistema: MediaPipe Pose (33), COCO de MoveNet (17), MediaPipe Hands (21) y expresiones de MediaPipe Face (blendshapes). */
+const PT={
+ mp:{nariz:0,hombroI:11,hombroD:12,codoI:13,codoD:14,munecaI:15,munecaD:16,caderaI:23,caderaD:24,rodillaI:25,rodillaD:26,tobilloI:27,tobilloD:28},
+ coco:{nariz:0,hombroI:5,hombroD:6,codoI:7,codoD:8,munecaI:9,munecaD:10,caderaI:11,caderaD:12,rodillaI:13,rodillaD:14,tobilloI:15,tobilloD:16},
+ mano:{muneca:0,pulgar:4,baseIndice:5,indice:8,medio:12,baseMenique:17,menique:20},
+ rostro:{sonrisaI:"mouthSmileLeft",sonrisaD:"mouthSmileRight",cejas:"browInnerUp",parpadoI:"eyeBlinkLeft",parpadoD:"eyeBlinkRight",mejillas:"cheekPuff"}
+};
+const NOM={nariz:"nariz",hombroI:"hombro izquierdo",hombroD:"hombro derecho",codoI:"codo izquierdo",codoD:"codo derecho",munecaI:"muñeca izquierda",munecaD:"muñeca derecha",
+ caderaI:"cadera izquierda",caderaD:"cadera derecha",rodillaI:"rodilla izquierda",rodillaD:"rodilla derecha",tobilloI:"tobillo izquierdo",tobilloD:"tobillo derecho",
+ muneca:"muñeca",pulgar:"punta del pulgar",baseIndice:"base del índice",indice:"punta del índice",medio:"punta del medio",baseMenique:"base del meñique",menique:"punta del meñique",
+ sonrisaI:"sonrisa izquierda",sonrisaD:"sonrisa derecha",cejas:"elevación de cejas",parpadoI:"cierre del ojo izquierdo",parpadoD:"cierre del ojo derecho",mejillas:"inflar mejillas"};
+
+/* Mapas completos: número → punto (lado de la persona) */
+const LST={
+ mp:{tit:"MediaPipe Pose · 33 puntos",l:[[0,"nariz"],[1,"ojo izquierdo (interior)"],[2,"ojo izquierdo"],[3,"ojo izquierdo (exterior)"],[4,"ojo derecho (interior)"],[5,"ojo derecho"],[6,"ojo derecho (exterior)"],[7,"oreja izquierda"],[8,"oreja derecha"],[9,"comisura izquierda de la boca"],[10,"comisura derecha de la boca"],[11,"hombro izquierdo"],[12,"hombro derecho"],[13,"codo izquierdo"],[14,"codo derecho"],[15,"muñeca izquierda"],[16,"muñeca derecha"],[17,"meñique izquierdo"],[18,"meñique derecho"],[19,"índice izquierdo"],[20,"índice derecho"],[21,"pulgar izquierdo"],[22,"pulgar derecho"],[23,"cadera izquierda"],[24,"cadera derecha"],[25,"rodilla izquierda"],[26,"rodilla derecha"],[27,"tobillo izquierdo"],[28,"tobillo derecho"],[29,"talón izquierdo"],[30,"talón derecho"],[31,"punta del pie izquierdo"],[32,"punta del pie derecho"]]},
+ coco:{tit:"MoveNet (formato COCO) · 17 puntos",l:[[0,"nariz"],[1,"ojo izquierdo"],[2,"ojo derecho"],[3,"oreja izquierda"],[4,"oreja derecha"],[5,"hombro izquierdo"],[6,"hombro derecho"],[7,"codo izquierdo"],[8,"codo derecho"],[9,"muñeca izquierda"],[10,"muñeca derecha"],[11,"cadera izquierda"],[12,"cadera derecha"],[13,"rodilla izquierda"],[14,"rodilla derecha"],[15,"tobillo izquierdo"],[16,"tobillo derecho"]]},
+ mano:{tit:"MediaPipe Hands · 21 puntos por mano",l:[[0,"muñeca"],[1,"base del pulgar (carpometacarpiana)"],[2,"metacarpofalángica del pulgar"],[3,"interfalángica del pulgar"],[4,"punta del pulgar"],[5,"metacarpofalángica del índice"],[6,"interfalángica proximal del índice"],[7,"interfalángica distal del índice"],[8,"punta del índice"],[9,"metacarpofalángica del medio"],[10,"interfalángica proximal del medio"],[11,"interfalángica distal del medio"],[12,"punta del medio"],[13,"metacarpofalángica del anular"],[14,"interfalángica proximal del anular"],[15,"interfalángica distal del anular"],[16,"punta del anular"],[17,"metacarpofalángica del meñique"],[18,"interfalángica proximal del meñique"],[19,"interfalángica distal del meñique"],[20,"punta del meñique"]]},
+ rostro:{tit:"MediaPipe Face · 52 valores de expresión (de 0 a 1)",l:[["_neutral","neutro"],["browDownLeft","bajar ceja izquierda"],["browDownRight","bajar ceja derecha"],["browInnerUp","subir el centro de las cejas"],["browOuterUpLeft","subir ceja izquierda por fuera"],["browOuterUpRight","subir ceja derecha por fuera"],["cheekPuff","inflar mejillas"],["cheekSquintLeft","elevar mejilla izquierda"],["cheekSquintRight","elevar mejilla derecha"],["eyeBlinkLeft","cerrar ojo izquierdo"],["eyeBlinkRight","cerrar ojo derecho"],["eyeLookDownLeft","mirar abajo con el ojo izquierdo"],["eyeLookDownRight","mirar abajo con el ojo derecho"],["eyeLookInLeft","mirar hacia la nariz con el ojo izquierdo"],["eyeLookInRight","mirar hacia la nariz con el ojo derecho"],["eyeLookOutLeft","mirar hacia afuera con el ojo izquierdo"],["eyeLookOutRight","mirar hacia afuera con el ojo derecho"],["eyeLookUpLeft","mirar arriba con el ojo izquierdo"],["eyeLookUpRight","mirar arriba con el ojo derecho"],["eyeSquintLeft","entrecerrar ojo izquierdo"],["eyeSquintRight","entrecerrar ojo derecho"],["eyeWideLeft","abrir mucho el ojo izquierdo"],["eyeWideRight","abrir mucho el ojo derecho"],["jawForward","adelantar la mandíbula"],["jawLeft","mandíbula a la izquierda"],["jawOpen","abrir la boca"],["jawRight","mandíbula a la derecha"],["mouthClose","cerrar labios con la boca abierta"],["mouthDimpleLeft","hoyuelo izquierdo"],["mouthDimpleRight","hoyuelo derecho"],["mouthFrownLeft","bajar comisura izquierda"],["mouthFrownRight","bajar comisura derecha"],["mouthFunnel","labios en embudo"],["mouthLeft","boca a la izquierda"],["mouthLowerDownLeft","bajar labio inferior a la izquierda"],["mouthLowerDownRight","bajar labio inferior a la derecha"],["mouthPressLeft","apretar labios a la izquierda"],["mouthPressRight","apretar labios a la derecha"],["mouthPucker","fruncir los labios como para un beso"],["mouthRight","boca a la derecha"],["mouthRollLower","meter el labio inferior"],["mouthRollUpper","meter el labio superior"],["mouthShrugLower","elevar el labio inferior"],["mouthShrugUpper","elevar el labio superior"],["mouthSmileLeft","sonrisa del lado izquierdo"],["mouthSmileRight","sonrisa del lado derecho"],["mouthStretchLeft","estirar comisura izquierda"],["mouthStretchRight","estirar comisura derecha"],["mouthUpperUpLeft","subir labio superior a la izquierda"],["mouthUpperUpRight","subir labio superior a la derecha"],["noseSneerLeft","arrugar la nariz a la izquierda"],["noseSneerRight","arrugar la nariz a la derecha"]],
+  nota:"Puntos de la malla más usados (de 478): 1 punta de la nariz · 10 frente · 152 mentón · 33 y 133 ángulos externo e interno del ojo derecho · 263 y 362 del ojo izquierdo · 61 y 291 comisuras de la boca · 13 y 14 labios superior e inferior · 468 y 473 centro de cada iris."}
+};
+const FUENTE={mp:"MediaPipe Pose",coco:"formato COCO de MoveNet",mano:"MediaPipe Hands",rostro:"expresiones de MediaPipe Face"};
+const SECC={poseLite:["mp"],poseFull:["mp"],poseHeavy:["mp"],hands:["mano"],face:["rostro"],holistic:["mp","mano","rostro"],mnLight:["coco"],mnThunder:["coco"]};
+const nombrePt=(sis,v)=>(LST[sis].l.find(x=>x[0]===v)||[v,String(v)])[1];
+let SEL=new Set();   // puntos marcados, como "sistema:número"
+
+/* Modelos de la diapositiva 8 */
+const MOD=[
+ {id:"poseLite",f:"mp",nom:"MediaPipe Pose · lite",pts:"33 puntos del cuerpo, también en 3D",nota:"La más liviana: equipos modestos",da:["cuerpo"],sis:"mp",
+  pide:"MediaPipe Pose Landmarker con el modelo lite (paquete @mediapipe/tasks-vision)"},
+ {id:"poseFull",f:"mp",nom:"MediaPipe Pose · full",pts:"33 puntos del cuerpo, también en 3D",nota:"Equilibrio entre rapidez y precisión",da:["cuerpo"],sis:"mp",
+  pide:"MediaPipe Pose Landmarker con el modelo full (paquete @mediapipe/tasks-vision)"},
+ {id:"poseHeavy",f:"mp",nom:"MediaPipe Pose · heavy",pts:"33 puntos del cuerpo, también en 3D",nota:"La más precisa: pide un equipo potente",da:["cuerpo"],sis:"mp",
+  pide:"MediaPipe Pose Landmarker con el modelo heavy (paquete @mediapipe/tasks-vision)"},
+ {id:"hands",f:"mp",nom:"MediaPipe Hands",pts:"21 puntos por mano",nota:"Dedos, pinza y agarre",da:["mano"],sis:"mano",
+  pide:"MediaPipe Hand Landmarker (paquete @mediapipe/tasks-vision)"},
+ {id:"face",f:"mp",nom:"MediaPipe Face",pts:"478 puntos del rostro y 52 valores de expresión",nota:"Gestos y mímica facial",da:["rostro"],sis:"rostro",
+  pide:"MediaPipe Face Landmarker con las expresiones (blendshapes) activadas (paquete @mediapipe/tasks-vision)"},
+ {id:"holistic",f:"mp",nom:"MediaPipe Holistic",pts:"Cuerpo, manos y rostro a la vez",nota:"Todo en una tarea; la más pesada",da:["cuerpo","mano","rostro"],sis:"mp",
+  pide:"MediaPipe Holistic Landmarker (paquete @mediapipe/tasks-vision)"},
+ {id:"mnLight",f:"mn",nom:"MoveNet · Lightning",pts:"17 puntos (formato COCO)",nota:"La más rápida",da:["cuerpo"],sis:"coco",
+  pide:"MoveNet SinglePose Lightning con TensorFlow.js (paquete @tensorflow-models/pose-detection)"},
+ {id:"mnThunder",f:"mn",nom:"MoveNet · Thunder",pts:"17 puntos (formato COCO)",nota:"Más precisa que Lightning",da:["cuerpo"],sis:"coco",
+  pide:"MoveNet SinglePose Thunder con TensorFlow.js (paquete @tensorflow-models/pose-detection)"}
+];
+
+/* Medidas: [id, etiqueta, texto del pedido, grupo, núcleo recomendado, por qué] */
+const MET=[
+ ["reps","Repeticiones válidas","número de repeticiones válidas (las que alcanzan el rango pedido)","Dosis",1,"La dosis de práctica es un principio de la neurorrehabilitación"],
+ ["activo","Tiempo activo de práctica","tiempo activo de práctica, sin contar las pausas","Dosis",0,""],
+ ["logro","Porcentaje de logro","porcentaje de logro (objetos esquivados, alcanzados o tomados)","Desempeño",1,"Muestra si resuelve la tarea"],
+ ["reaccion","Tiempo de respuesta","tiempo de respuesta y de movimiento en cada intento","Desempeño",0,""],
+ ["zona","Tiempo en la zona objetivo","tiempo sostenido dentro de la zona objetivo","Desempeño",0,""],
+ ["amplitud","Amplitud máxima en grados","amplitud máxima del movimiento en grados (rango activo)","Calidad del movimiento",1,"El rango que logra, en grados"],
+ ["sparc","Suavidad (SPARC)","suavidad del movimiento con SPARC (Balasubramanian et al., 2012)","Calidad del movimiento",1,"Menos correcciones, movimiento más fluido"],
+ ["compensacion","Compensación del tronco","compensación: desplazamiento e inclinación del tronco durante el movimiento","Calidad del movimiento",1,"Separa recuperación de compensación"],
+ ["simetria","Simetría izquierda/derecha","simetría entre el lado izquierdo y el derecho","Calidad del movimiento",0,""],
+ ["nivel","Nivel de dificultad alcanzado","nivel de dificultad alcanzado con el ajuste automático","Progresión y tolerancia",0,""],
+ ["esfuerzo","Dolor y esfuerzo al terminar (0 a 10)","dolor y esfuerzo percibidos al terminar, en una escala de 0 a 10 que responde la persona","Progresión y tolerancia",1,"El progreso vale si se tolera bien"]];
+
+/* Objetivos terapéuticos */
+const OBJ=[
+ {id:"hombro",nom:"Rango de movimiento de hombro (flexión o abducción)",nec:"cuerpo",rec:"poseFull",
+  pts:["hombroI","codoI","hombroD","codoD","caderaI","caderaD"],
+  ctrl:"elevar el brazo (ángulo del húmero, de hombro a codo, respecto de la vertical) hace subir al personaje y bajarlo lo hace descender; el largo del tronco sirve de unidad de referencia",
+  cam:"frontal, a unos 2,5 m, con tronco y brazos completos en el cuadro",met:["reps","logro","amplitud","sparc","compensacion","esfuerzo"],tarea:"esquivar",
+  seg:"rango objetivo ajustable por persona, sin exigir más allá de lo indoloro, y pausas entre rondas"},
+ {id:"equilibrio",nom:"Equilibrio y traslado de peso de pie",nec:"cuerpo",rec:"poseFull",
+  pts:["hombroI","hombroD","caderaI","caderaD","tobilloI","tobilloD"],
+  ctrl:"desplazar el peso a la izquierda o a la derecha (centro de las caderas respecto del punto medio de los tobillos) mueve al personaje hacia ese lado",
+  cam:"frontal, a unos 3 m, con el cuerpo completo de pies a cabeza",met:["zona","logro","simetria","sparc","esfuerzo","activo"],tarea:"sostener",
+  seg:"jugar junto a un apoyo firme (silla o barra), con supervisión, y pausa automática si la persona sale del cuadro"},
+ {id:"tronco",nom:"Control de tronco en sedente",nec:"cuerpo",rec:"poseLite",
+  pts:["hombroI","hombroD","caderaI","caderaD"],
+  ctrl:"inclinar el tronco (línea del punto medio de las caderas al punto medio de los hombros) hacia un lado o hacia adelante dirige al personaje",
+  cam:"frontal, a unos 2 m, con la persona sentada y el tronco completo en el cuadro",met:["zona","logro","amplitud","simetria","esfuerzo"],tarea:"alcanzar",
+  seg:"silla estable sin ruedas y con respaldo; inclinaciones pequeñas al comienzo"},
+ {id:"sentadilla",nom:"Fuerza de extremidad inferior: sentarse y pararse",nec:"cuerpo",rec:"poseFull",
+  pts:["caderaD","rodillaD","tobilloD","hombroD"],
+  ctrl:"cada vez que la persona se pone de pie (ángulo cadera–rodilla–tobillo cercano a 170°) el personaje avanza una etapa",
+  cam:"lateral, a unos 3 m, en el plano sagital, con cadera, rodilla y tobillo del lado más cercano visibles",met:["reps","amplitud","reaccion","compensacion","simetria","esfuerzo"],tarea:"ritmo",
+  seg:"silla firme apoyada contra la pared, sin ruedas, y número de repeticiones ajustable"},
+ {id:"marcha",nom:"Marcha estática y coordinación de piernas",nec:"cuerpo",rec:"mnLight",
+  pts:["caderaI","caderaD","rodillaI","rodillaD"],
+  ctrl:"levantar una rodilla y luego la otra (rodilla por encima de un umbral respecto de su cadera) hace correr al personaje; el ritmo marca su velocidad",
+  cam:"frontal, a unos 3 m, con caderas y rodillas visibles",met:["reps","simetria","activo","esfuerzo"],tarea:"ritmo",
+  seg:"apoyo cercano disponible y opción de jugar tomado de una silla"},
+ {id:"pinza",nom:"Motricidad fina: pinza y agarre",nec:"mano",rec:"hands",
+  pts:["muneca","pulgar","indice","baseIndice","baseMenique"],
+  ctrl:"juntar las puntas del pulgar y del índice (distancia entre ellas, normalizada por el ancho de la palma) toma un objeto y separarlas lo suelta",
+  cam:"frente a la mano, a 40–60 cm, con buena luz y fondo despejado",met:["reps","logro","amplitud","reaccion","esfuerzo"],tarea:"agarrar",
+  seg:"sesiones cortas con pausas para evitar fatiga y elección de la mano que juega"},
+ {id:"alcance",nom:"Alcance y coordinación ojo–mano",nec:"cuerpo",rec:"poseFull",
+  pts:["hombroD","codoD","munecaD","hombroI","codoI","munecaI"],
+  ctrl:"la muñeca mueve un cursor en la pantalla y la persona debe tocar los objetivos que aparecen en distintas zonas",
+  cam:"frontal, a unos 2 m, con brazos extendidos dentro del cuadro",met:["logro","reaccion","sparc","amplitud","compensacion","esfuerzo"],tarea:"alcanzar",
+  seg:"objetivos dentro del alcance seguro de la persona y distancia ajustable"},
+ {id:"facial",nom:"Mímica facial (sonrisa, cejas, cierre de ojos)",nec:"rostro",rec:"face",
+  pts:["sonrisaI","sonrisaD","cejas","parpadoI","parpadoD"],
+  ctrl:"cada gesto pedido (sonreír, subir las cejas, cerrar los ojos) activa una acción cuando su valor de expresión supera un umbral ajustable",
+  cam:"frontal, a 50–80 cm, con el rostro bien iluminado",met:["logro","simetria","reps","esfuerzo"],tarea:"imitar",
+  seg:"sin forzar el gesto, con pausas y retroalimentación en espejo"},
+ {id:"global",nom:"Coordinación global de brazos y piernas",nec:"cuerpo",rec:"poseFull",
+  pts:["hombroI","codoI","hombroD","codoD","caderaI","rodillaI","caderaD","rodillaD"],
+  ctrl:"brazos arriba hacen subir al personaje, brazos abajo lo hacen bajar y separar una pierna lo mueve hacia ese lado (como el Vuelo del Tricahue)",
+  cam:"frontal, a 2,5–3 m, con hombros, codos y rodillas visibles",met:["reps","logro","sparc","amplitud","esfuerzo"],tarea:"esquivar",
+  seg:"espacio libre alrededor, apoyo cercano y pausa automática si la persona sale del cuadro"},
+ {id:"otro",nom:"Otro objetivo (escríbelo)",nec:null,rec:null,pts:[],ctrl:null,
+  cam:"ubicada a la distancia necesaria para que el segmento que se mueve quede completo en el cuadro",met:["reps","logro","amplitud","sparc","compensacion","esfuerzo"],tarea:null,
+  seg:"rango y dificultad ajustables por persona, sin exigir más allá de lo indoloro, y pausas entre series"}
+];
+
+/* Diseño del juego */
+const PAN=[["@media","responsive para celular y tablet",12,1]];
+const TAREA=[["esquivar","Esquivar obstáculos","esquivar obstáculos que se acercan, con un solo paso libre en cada uno"],
+ ["alcanzar","Alcanzar objetivos","alcanzar o tocar objetivos que aparecen en distintas zonas y desaparecen al tocarlos"],
+ ["trayectoria","Seguir una trayectoria","seguir con el movimiento una trayectoria dibujada en la pantalla"],
+ ["sostener","Sostener una posición","llevar el personaje a una zona objetivo y mantenerlo ahí unos segundos"],
+ ["agarrar","Agarrar y soltar","tomar objetos y soltarlos dentro de un recipiente"],
+ ["ritmo","Moverse al ritmo","repetir el movimiento al compás de una señal visual y sonora"],
+ ["imitar","Imitar un gesto","imitar el gesto que muestra el juego y sostenerlo unos segundos"],
+ ["otra","Otra (escríbela)",""]];
+const FIG=[["canvas","2D con canvas","figuras 2D simples dibujadas en canvas"],
+ ["svg","2D ilustrado con SVG","figuras 2D ilustradas y nítidas en SVG"],
+ ["three","3D con Three.js","escenario 3D con Three.js"]];
+const FIGX=[["contraste","formas grandes y alto contraste","formas grandes, alto contraste y textos de al menos 24 px",1],
+ ["guía","personaje que muestra el movimiento","un personaje guía que muestra el movimiento antes de cada serie",0]];
+const RET=[["resultados","puntaje y aciertos al momento","conocimiento de resultados: puntaje y aciertos al momento",1],
+ ["desempeño","esqueleto, ángulo y barra de rango en vivo","conocimiento del desempeño: esqueleto, ángulo y barra de rango en vivo",1],
+ ["sonido","sonido distinto para acierto y error","sonido distinto para acierto y error, que se puede silenciar",1],
+ ["error","el error no castiga: anima y deja reintentar","manejo del error sin castigo: mensaje de ánimo y nuevo intento",1]];
+const DES=[["adaptativa","sube si acierta más del 80 %, baja bajo el 50 %","dificultad adaptativa: sube si acierta más del 80 % y baja si acierta menos del 50 % (umbrales ajustables)",1],
+ ["calibración","rango de cada persona al inicio","calibración inicial del rango de cada persona",1],
+ ["variable","posiciones y velocidades que cambian","práctica variable: posiciones y velocidades que cambian entre intentos",1],
+ ["niveles","tres niveles y duración ajustable","tres niveles iniciales y duración ajustable",1]];
+const SES=[["series","series cortas con descanso","series cortas con descansos entre ellas",1],
+ ["pausa","si la cámara pierde a la persona","pausa automática si la cámara deja de ver a la persona",1],
+ ["historial","sesiones, gráficos y CSV","historial de sesiones con gráficos de evolución y exportación a CSV",1],
+ ["datos crudos","JSON para auditar","exportación en JSON de los datos crudos de cada sesión para recalcular y auditar las medidas",1],
+ ["privacidad","el video no sale del equipo","procesamiento del video solo en el equipo, sin guardarlo ni enviarlo",1],
+ ["modo mouse","probar sin cámara","modo mouse para probar sin cámara",1],
+ ["desafío","entre dos personas","modo desafío entre dos personas, por turnos",0]];
+
+/* Construir la interfaz */
+$("#jObj").innerHTML=OBJ.map(o=>`<option value="${o.id}">${o.nom}</option>`).join("");
+$("#jMods").innerHTML=MOD.map(m=>`<label class="mod ${m.f}" data-id="${m.id}"><input type="radio" name="jMod" value="${m.id}"><b>${m.nom}<span class="tag" hidden>Recomendado</span></b><span class="pts">${m.pts}</span><span class="nota">${m.nota}</span></label>`).join("");
+const chk=(arr,g)=>arr.map((a,i)=>`<label class="chk"><input type="checkbox" data-g="${g}" data-i="${i}"${a[3]?" checked":""}><span class="txt"><code>${a[0]}</code> · ${a[1]}</span></label>`).join("");
+$("#jPan").innerHTML=PAN.map((a,i)=>`<label class="chk"><input type="checkbox" data-g="pan" data-i="${i}" checked><span class="txt"><code>${a[0]}</code> · ${a[1]}</span></label>`).join("");
+const radios=(arr,nombre)=>arr.map(a=>`<label class="op"><input type="radio" name="${nombre}" value="${a[0]}">${a[1]}</label>`).join("");
+$("#jTarea").innerHTML=radios(TAREA,"jTar");
+$("#jFig").innerHTML=radios(FIG,"jFg");
+document.querySelector('input[name="jFg"][value="canvas"]').checked=true;
+$("#jFigX").innerHTML=chk(FIGX,"figx");
+$("#jRet").innerHTML=chk(RET,"ret");
+$("#jDes").innerHTML=chk(DES,"des");
+$("#jSes").innerHTML=chk(SES,"ses");
+let grupoAnt="";
+$("#jMet").innerHTML=MET.map((m,i)=>{const cab=m[3]!==grupoAnt?`<p class="grupo">${m[3]}</p>`:"";grupoAnt=m[3];
+ return cab+`<label class="chk"><input type="checkbox" data-g="met" data-i="${i}"><span class="txt">${m[1]}${m[4]?'<span class="est" title="Núcleo recomendado">★</span>':""}${m[5]?`<span class="por">${m[5]}</span>`:""}</span></label>`;}).join("");
+
+const lista=a=>a.length>1?a.slice(0,-1).join(", ")+" y "+a.at(-1):(a[0]||"");
+const marcadas=g=>[...document.querySelectorAll(`input[data-g="${g}"]`)].filter(c=>c.checked).map(c=>+c.dataset.i);
+
+const objActual=()=>OBJ.find(x=>x.id===$("#jObj").value);
+const modActual=()=>MOD.find(x=>x.id===(document.querySelector('input[name="jMod"]:checked')||{}).value)||MOD[1];
+const sisObjetivo=(o,m)=>o.nec==="mano"?"mano":o.nec==="rostro"?"rostro":(m.sis==="coco"?"coco":"mp");
+
+/* Marca los puntos del objetivo en el sistema del modelo elegido */
+function puntosDelObjetivo(){
+ const o=objActual(), m=modActual(); SEL=new Set();
+ if(o.id==="otro") return;
+ const sis=sisObjetivo(o,m);
+ if(!SECC[m.id].includes(sis)) return;
+ o.pts.forEach(k=>{const v=PT[sis][k]; if(v!==undefined) SEL.add(sis+":"+v);});
+}
+
+/* Desplegable con todos los puntos del modelo */
+function pintarMapa(){
+ const m=modActual(), secs=SECC[m.id];
+ const total=secs.map(x=>LST[x].l.length).reduce((a,b)=>a+b,0);
+ $("#jMapaSum").textContent=`Ver los puntos de ${m.nom.replace(/ · .*/,"")} (${secs.length>1?"cuerpo, manos y rostro":total+(secs[0]==="rostro"?" expresiones":" puntos")}) · número → punto`;
+ $("#jMapaLst").innerHTML=secs.map(x=>`<div class="seccion"><h4>${LST[x].tit}</h4><div class="lstpts">${
+   LST[x].l.map(([v,n])=>`<label class="pt"><input type="checkbox" data-pt="${x}:${v}"${SEL.has(x+":"+v)?" checked":""}><span class="n">${v}</span><span>${n}</span></label>`).join("")
+  }</div>${LST[x].nota?`<p class="nota2">${LST[x].nota}</p>`:""}</div>`).join("");
+}
+
+function aplicarObjetivo(){
+ const o=objActual();
+ $("#jOtro").hidden=o.id!=="otro";
+ if(o.rec) document.querySelector(`input[name="jMod"][value="${o.rec}"]`).checked=true;
+ document.querySelectorAll('input[data-g="met"]').forEach(c=>c.checked=o.met.includes(MET[+c.dataset.i][0]));
+ if(o.tarea) document.querySelector(`input[name="jTar"][value="${o.tarea}"]`).checked=true;
+ $("#jTarOtra").hidden=(document.querySelector('input[name="jTar"]:checked')||{}).value!=="otra";
+ puntosDelObjetivo(); pintarMapa(); armar();
+}
+
+function armar(){
+ const o=objActual(), m=modActual(), otro=o.id==="otro";
+ const sirve=otro||m.da.includes(o.nec);
+ document.querySelectorAll("#jMods .mod").forEach(l=>{const mm=MOD.find(x=>x.id===l.dataset.id);
+  l.querySelector(".tag").hidden=mm.id!==o.rec; l.classList.toggle("no",!otro&&!mm.da.includes(o.nec));});
+ // puntos marcados, agrupados por sistema
+ const grupos={}; [...SEL].forEach(k=>{const i=k.indexOf(":"),sis=k.slice(0,i),raw=k.slice(i+1),v=sis==="rostro"?raw:+raw;(grupos[sis]=grupos[sis]||[]).push(v);});
+ Object.values(grupos).forEach(a=>a.sort((x,y)=>typeof x==="number"?x-y:0));
+ const sisList=Object.keys(grupos);
+ $("#jPts").innerHTML=sisList.length?sisList.map(sis=>grupos[sis].map(v=>`<span class="chip">${nombrePt(sis,v)} <i>${v}</i></span>`).join("")).join(""):'<span class="nota2">Aún no hay puntos marcados: ábrelos en el paso 3.</span>';
+ $("#jCam").textContent=`${sisList.length?"Numeración de "+sisList.map(x=>FUENTE[x]).join(" y ")+". ":""}Cámara: ${o.cam}.`;
+ // aviso de compatibilidad
+ const av=$("#jAviso");
+ if(!sirve){av.textContent=`${m.nom} no entrega ${o.nec==="mano"?"los puntos de los dedos":o.nec==="rostro"?"los gestos del rostro":"los puntos del cuerpo"}. Para este objetivo elige ${MOD.find(x=>x.id===o.rec).nom}${o.nec!=="cuerpo"?" o MediaPipe Holistic":""}.`;av.classList.add("on");}
+ else av.classList.remove("on");
+ // medidas
+ const met=marcadas("met").map(i=>{const id=MET[i][0];
+  if(id==="amplitud"&&o.nec==="mano") return "apertura máxima entre las puntas del pulgar y del índice";
+  if(id==="amplitud"&&o.nec==="rostro") return "intensidad máxima de cada gesto (valor de expresión de 0 a 1)";
+  return MET[i][2];});
+ const val=g=>marcadas(g);
+ const tarId=(document.querySelector('input[name="jTar"]:checked')||{}).value;
+ $("#jTarOtra").hidden=tarId!=="otra";
+ const tareaTxt=tarId==="otra"?$("#jTarTxt").value.trim():(TAREA.find(x=>x[0]===tarId)||[])[2];
+ const fig=FIG.find(x=>x[0]===(document.querySelector('input[name="jFg"]:checked')||{}).value);
+ const figx=val("figx").map(i=>FIGX[i][2]), ret=val("ret").map(i=>RET[i][2]), des=val("des").map(i=>DES[i][2]), ses=val("ses").map(i=>SES[i][2]);
+ const objTxt=otro?($("#jObjTxt").value.trim()||"[escribe el objetivo terapéutico]"):o.nom.charAt(0).toLowerCase()+o.nom.slice(1);
+ const ctrlTxt=otro?($("#jMovTxt").value.trim()||"define un control simple y claro a partir del movimiento que pide el objetivo, y explícalo en pantalla"):o.ctrl;
+ const L=[];
+ L.push(`Crea un bloque de HTML autocontenido: un juego serio, ${$("#jTema").value.trim()||"con un personaje que responde al movimiento"}, para ${$("#jQuien").value.trim()||"mis pacientes"}.`);
+ L.push(`Objetivo terapéutico: ${objTxt.replace(/\.$/,"")}.`);
+ L.push(`Reconocimiento del movimiento: usa ${m.pide}, que corre en el navegador sin servidor (licencia Apache 2.0).`);
+ L.push(`Control: ${ctrlTxt.replace(/\.$/,"")}.`);
+ if(sisList.length) sisList.forEach(sis=>L.push(`Puntos clave (numeración de ${FUENTE[sis]}): ${grupos[sis].map(v=>`${nombrePt(sis,v)} (${v})`).join(", ")}.`));
+ else L.push(`Puntos clave: elige los adecuados para este objetivo y explica cuáles usaste.`);
+ L.push(`Cámara: ${o.cam}.`);
+ if(tareaTxt) L.push(`Tarea: ${tareaTxt.replace(/\.$/,"")}.`);
+ if(fig||figx.length) L.push(`Escenario: ${lista([fig?fig[2]:"",...figx].filter(Boolean))}.`);
+ if(ret.length) L.push(`Retroalimentación: ${ret.join("; ")}.`);
+ if(des.length) L.push(`Desafío: ${des.join("; ")}.`);
+ if(met.length) L.push(`Mide y guarda en cada sesión: ${met.join("; ")}. Compara solo sesiones hechas con la misma configuración.`);
+ if(ses.length) L.push(`Sesión y datos: ${ses.join("; ")}.`);
+ if(val("pan").length) L.push(`Diseño responsive para celular y tablet (@media).`);
+ L.push(`Seguridad: ${o.seg}.`);
+ L.push(`Todo el texto en español.`);
+ const t=L.join("\n");
+ $("#jOut").textContent=t; return t;
+}
+
+$("#jObj").addEventListener("change",aplicarObjetivo);
+$("#jMods").addEventListener("change",()=>{puntosDelObjetivo();pintarMapa();armar();});
+$("#jMapaLst").addEventListener("change",e=>{const k=e.target.dataset.pt;if(!k)return;e.target.checked?SEL.add(k):SEL.delete(k);armar();});
+["#jMet","#jPan","#jTarea","#jFig","#jFigX","#jRet","#jDes","#jSes"].forEach(s=>$(s).addEventListener("change",armar));
+["#jTema","#jQuien","#jObjTxt","#jMovTxt","#jTarTxt"].forEach(s=>$(s).addEventListener("input",armar));
+$("#jCopiar").addEventListener("click",async e=>{const t=armar(),b=e.currentTarget;
+ try{await navigator.clipboard.writeText(t);}catch(_){const r=document.createRange();r.selectNodeContents($("#jOut"));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy");s.removeAllRanges();}
+ b.textContent="Copiado ✓";setTimeout(()=>b.textContent="Copiar",1600);});
+aplicarObjetivo();
+})();
+</script>
+</body>
+</html>
